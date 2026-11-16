@@ -1,3 +1,8 @@
+/**
+ * FormSaathi — Intelligent Document & Application Preparation Platform
+ * Copyright (c) 2024-2026 FormSaathi Technologies Pvt. Ltd.
+ * All rights reserved.
+ */
 const jwt = require("jsonwebtoken");
 
 function requireAuth(request, response, next) {

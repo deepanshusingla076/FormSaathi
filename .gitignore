@@ -14,4 +14,8 @@ backend/storage/*
 !backend/storage/.gitkeep
 *.log
 *.tsbuildinfo
+*.pyc
+.DS_Store
+Thumbs.db
+backend/storage/*.pdf
 

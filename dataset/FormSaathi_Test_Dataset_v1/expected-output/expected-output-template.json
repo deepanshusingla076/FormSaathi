@@ -1,0 +1,25 @@
+{
+  "documentId": "FS001",
+  "fileName": "replace-with-downloaded-filename.pdf",
+  "reviewStatus": "NOT_REVIEWED",
+  "reviewedBy": "",
+  "reviewedAt": "",
+  "pages": [
+    {
+      "page": 1,
+      "expectedText": "Manually transcribe a short exact passage from this page.",
+      "notes": "Keep spelling, punctuation and Hindi characters as printed."
+    }
+  ],
+  "requirements": [
+    {
+      "type": "MINIMUM_MARKS",
+      "value": null,
+      "unit": "percent",
+      "page": null,
+      "sourceText": "Exact sentence copied from the notification.",
+      "reviewStatus": "NOT_REVIEWED"
+    }
+  ],
+  "important": "Do not treat this template as ground truth. A human must inspect the source PDF and fill the expected text and requirements."
+}

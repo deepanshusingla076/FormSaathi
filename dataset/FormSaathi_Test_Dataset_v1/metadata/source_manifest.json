@@ -1,0 +1,98 @@
+[
+  {
+    "id": "FS001",
+    "title": "POSE Scholarship Guidelines 2026-27",
+    "authority": "Haryana State Council for Science, Innovation & Technology, Government of Haryana",
+    "document_url": "https://harchhatravratti.highereduhry.ac.in/Notices/POSEGuidelinesandAnnesures2026.pdf",
+    "source_page": "https://harchhatravratti.highereduhry.ac.in/",
+    "language": "English (verify PDF)",
+    "suggested_folder": "pdf-text",
+    "priority": "P1",
+    "use": "Current scholarship notification; extract eligible courses, admission year, dates, marks and documents.",
+    "status_note": "Current 2026-27 guideline located through the official Haryana scholarship portal. Download with the included PowerShell script."
+  },
+  {
+    "id": "FS002",
+    "title": "POSE Scholarship Guidelines 2025-26",
+    "authority": "Haryana State Council for Science, Innovation & Technology, Government of Haryana",
+    "document_url": "https://harchhatravratti.highereduhry.ac.in/Notices/POSEGuidelinesandAnnesures2025.pdf",
+    "source_page": "https://dst.highereduhry.ac.in/POSE",
+    "language": "English",
+    "suggested_folder": "pdf-text",
+    "priority": "P1",
+    "use": "Historical comparison sample; test marks, course and year-specific eligibility.",
+    "status_note": "Historical 2025-26 document; do not use as current policy."
+  },
+  {
+    "id": "FS003",
+    "title": "Central Sector Scheme of Scholarships for College and University Students (CSSS) Guidelines",
+    "authority": "Department of Higher Education, Government of India",
+    "document_url": "https://scholarships.gov.in/public/schemeGuidelines/CSSS_GUIDLINES_07022024_updated.pdf",
+    "source_page": "https://scholarships.gov.in/All-Scholarships",
+    "language": "English",
+    "suggested_folder": "pdf-text",
+    "priority": "P1",
+    "use": "Test marks/merit criteria, income ceiling, renewal conditions and required documents.",
+    "status_note": "2024 guideline version; use as a historical extraction test and verify current rules separately."
+  },
+  {
+    "id": "FS004",
+    "title": "National Fellowship and Scholarship for Higher Education of ST Students Guidelines",
+    "authority": "Ministry of Tribal Affairs, Government of India",
+    "document_url": "https://scholarships.gov.in/public/schemeGuidelines/tribalfellowshipguideline.pdf",
+    "source_page": "https://scholarships.gov.in/All-Scholarships",
+    "language": "English",
+    "suggested_folder": "pdf-text",
+    "priority": "P2",
+    "use": "Test category-specific eligibility, course, institution and document conditions.",
+    "status_note": "Guideline version should be checked against the latest ministry notification before any live eligibility use."
+  },
+  {
+    "id": "FS005",
+    "title": "Pragati/Saksham Scholarship FAQ",
+    "authority": "All India Council for Technical Education (AICTE)",
+    "document_url": "https://aicte-qa.aicte-india.org/sites/default/files/prasak-1920-faq.pdf",
+    "source_page": "https://www.aicte-india.org/",
+    "language": "English",
+    "suggested_folder": "pdf-text",
+    "priority": "P2",
+    "use": "Test FAQ extraction, document upload requirements and scholarship amount statements.",
+    "status_note": "Older FAQ; historical test data only, not current scheme authority."
+  },
+  {
+    "id": "FS006",
+    "title": "Scholarship Guidelines for Students with Disabilities",
+    "authority": "Department of Empowerment of Persons with Disabilities, Government of India",
+    "document_url": "https://scholarships.gov.in/public/schemeGuidelines/DEPDGuidelines_1.pdf",
+    "source_page": "https://scholarships.gov.in/All-Scholarships",
+    "language": "English",
+    "suggested_folder": "pdf-text",
+    "priority": "P2",
+    "use": "Test document lists, disability-related conditions and scheme-specific eligibility.",
+    "status_note": "Verify the scheme/year and latest revision before treating as current policy."
+  },
+  {
+    "id": "FS007",
+    "title": "Haryana Har-Chhatravratti eligibility and scheme directory",
+    "authority": "Directorate of Higher Education, Government of Haryana",
+    "document_url": "https://harchhatravratti.highereduhry.ac.in/Eligibility",
+    "source_page": "https://harchhatravratti.highereduhry.ac.in/",
+    "language": "English",
+    "suggested_folder": "sources",
+    "priority": "P1",
+    "use": "Cross-check Haryana scheme categories, domicile, income and attendance fields.",
+    "status_note": "Web page, not a PDF. Save a dated copy or record the retrieval date when using it."
+  },
+  {
+    "id": "FS008",
+    "title": "NSP 2026-27 scholarship scheme directory",
+    "authority": "National Scholarship Portal, Government of India",
+    "document_url": "https://scholarships.gov.in/All-Scholarships",
+    "source_page": "https://scholarships.gov.in/",
+    "language": "English",
+    "suggested_folder": "sources",
+    "priority": "P1",
+    "use": "Discover current scheme names, application windows and official scheme links.",
+    "status_note": "Web page, not a PDF. Record retrieval date because scheme status and dates change."
+  }
+]

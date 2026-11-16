@@ -1,0 +1,54 @@
+{
+  "source_document": "nsp_central_2026_synthetic.pdf",
+  "note": "Hand-labeled expected NLP extraction output for testing accuracy",
+  "requirements": [
+    {
+      "requirement_type": "percentage_threshold",
+      "operator": ">=",
+      "required_value": 80.0,
+      "unit": "percentage",
+      "source_page": 2,
+      "description_contains": "80%"
+    },
+    {
+      "requirement_type": "income_limit",
+      "operator": "<=",
+      "required_value": 800000.0,
+      "unit": "INR/year",
+      "source_page": 2,
+      "description_contains": "8 lakh"
+    },
+    {
+      "requirement_type": "caste_category",
+      "source_page": 2,
+      "description_contains": "SC"
+    },
+    {
+      "requirement_type": "age_limit",
+      "operator": "<=",
+      "required_value": 35.0,
+      "unit": "years",
+      "source_page": 2
+    },
+    {
+      "requirement_type": "document_required",
+      "source_page": 3,
+      "description_contains": "Aadhaar"
+    },
+    {
+      "requirement_type": "document_required",
+      "source_page": 3,
+      "description_contains": "income certificate"
+    },
+    {
+      "requirement_type": "document_required",
+      "source_page": 3,
+      "description_contains": "caste certificate"
+    },
+    {
+      "requirement_type": "deadline",
+      "source_page": 4,
+      "description_contains": "30/09/2026"
+    }
+  ]
+}

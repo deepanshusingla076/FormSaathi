@@ -1,3 +1,8 @@
+/**
+ * FormSaathi — Intelligent Document & Application Preparation Platform
+ * Copyright (c) 2024-2026 FormSaathi Technologies Pvt. Ltd.
+ * All rights reserved.
+ */
 const crypto = require("crypto");
 const fs = require("fs/promises");
 const path = require("path");
@@ -25,12 +30,24 @@ async function extractPages(fileBuffer, originalName) {
   );
 
   const response = await fetch(
-    `${process.env.AI_SERVICE_URL || "http://localhost:8000"}/extract-text`,
+    `${process.env.AI_SERVICE_URL || "http://localhost:8000"}/extract/text`,
     { method: "POST", body: form },
   );
 
   if (!response.ok) {
-    throw new Error(`AI extraction failed with status ${response.status}`);
+    const error = new Error(
+      `AI extraction failed with status ${response.status}`,
+    );
+    error.statusCode = response.status >= 500 ? 503 : 400;
+    try {
+      const details = await response.json();
+      if (typeof details.detail === "string") {
+        error.message = details.detail;
+      }
+    } catch {
+      // Preserve the status-based message when the AI service did not return JSON.
+    }
+    throw error;
   }
 
   return response.json();
@@ -39,11 +56,66 @@ async function extractPages(fileBuffer, originalName) {
 router.get("/", requireAuth, async (request, response, next) => {
   try {
     const [documents] = await getPool().execute(
-      `SELECT id, original_name AS originalName, status, created_at AS createdAt
-       FROM documents WHERE user_id = ? ORDER BY created_at DESC`,
+      `SELECT
+         d.id,
+         d.original_name AS originalName,
+         d.status,
+         d.created_at AS createdAt,
+         COUNT(p.id) AS pageCount
+       FROM documents d
+       LEFT JOIN document_pages p ON p.document_id = d.id
+       WHERE d.user_id = ?
+       GROUP BY d.id
+       ORDER BY d.created_at DESC`,
       [request.user.id],
     );
     response.json({ success: true, data: { documents } });
+  } catch (error) {
+    next(error);
+  }
+});
+
+router.get("/:id", requireAuth, async (request, response, next) => {
+  try {
+    const [documents] = await getPool().execute(
+      `SELECT
+         d.id,
+         d.original_name AS originalName,
+         d.status,
+         d.created_at AS createdAt,
+         COUNT(p.id) AS pageCount
+       FROM documents d
+       LEFT JOIN document_pages p ON p.document_id = d.id
+       WHERE d.id = ? AND d.user_id = ?
+       GROUP BY d.id
+       LIMIT 1`,
+      [request.params.id, request.user.id],
+    );
+    const document = documents[0];
+    if (!document) {
+      return response.status(404).json({
+        success: false,
+        message: "Document not found",
+        errorCode: "DOCUMENT_NOT_FOUND",
+      });
+    }
+
+    const [pages] = await getPool().execute(
+      `SELECT
+         page_number AS pageNumber,
+         extracted_text AS extractedText,
+         extraction_method AS extractionMethod,
+         ocr_confidence AS ocrConfidence
+       FROM document_pages
+       WHERE document_id = ?
+       ORDER BY page_number ASC`,
+      [document.id],
+    );
+
+    response.json({
+      success: true,
+      data: { document: { ...document, pages } },
+    });
   } catch (error) {
     next(error);
   }
@@ -98,10 +170,37 @@ router.post(
       for (const page of extraction.pages) {
         await pool.execute(
           `INSERT INTO document_pages
-           (document_id, page_number, extracted_text)
-           VALUES (?, ?, ?)`,
-          [documentId, page.page, page.text],
+           (document_id, page_number, extracted_text, extraction_method, ocr_confidence)
+           VALUES (?, ?, ?, ?, ?)`,
+          [
+            documentId,
+            page.page,
+            page.text,
+            page.extractionMethod === "OCR" ? "OCR" : "TEXT",
+            page.confidence ?? null,
+          ],
         );
+      }
+
+      // After page insertion loop, extract NLP requirements (best-effort, non-blocking)
+      const { extractRequirements } = require("../services/nlpClient");
+      for (const page of extraction.pages) {
+        if (page.text && page.text.trim().length > 20) {
+          const nlpReqs = await extractRequirements(page.text, page.page).catch(() => []);
+          for (const req of nlpReqs) {
+            await pool.execute(
+              `INSERT INTO extracted_requirements
+                (document_id, page_number, requirement_type, description, operator,
+                 required_value, unit, source_text, nlp_confidence, review_status)
+               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'NEEDS_REVIEW')`,
+              [
+                documentId, page.page, req.requirement_type, req.description,
+                req.operator || null, req.required_value || null, req.unit || null,
+                req.source_text || "", req.nlp_confidence || 0,
+              ],
+            ).catch(() => {}); // Never fail document upload due to NLP
+          }
+        }
       }
 
       await pool.execute(

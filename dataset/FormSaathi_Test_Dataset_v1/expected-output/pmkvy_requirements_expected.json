@@ -1,0 +1,31 @@
+{
+  "source_document": "pmkvy_skill_2026_synthetic.pdf",
+  "note": "Expected output for employment/skill programme (non-student)",
+  "requirements": [
+    {
+      "requirement_type": "age_limit",
+      "source_page": 2,
+      "description_contains": "45"
+    },
+    {
+      "requirement_type": "occupation_requirement",
+      "source_page": 2,
+      "description_contains": "unemployed"
+    },
+    {
+      "requirement_type": "caste_category",
+      "source_page": 2,
+      "description_contains": "SC"
+    },
+    {
+      "requirement_type": "document_required",
+      "source_page": 3,
+      "description_contains": "Aadhaar"
+    },
+    {
+      "requirement_type": "document_required",
+      "source_page": 3,
+      "description_contains": "voter ID"
+    }
+  ]
+}

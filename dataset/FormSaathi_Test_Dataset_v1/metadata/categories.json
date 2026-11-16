@@ -1,0 +1,42 @@
+{
+  "document_categories": [
+    "SCHOLARSHIP_NOTIFICATION",
+    "SCHEME_GUIDELINES",
+    "ADMISSION_BROCHURE",
+    "FELLOWSHIP_GUIDELINES",
+    "APPLICATION_INSTRUCTIONS",
+    "OFFICIAL_FAQ",
+    "ELIGIBILITY_NOTICE",
+    "OTHER_OFFICIAL_NOTICE"
+  ],
+  "requirement_types": [
+    "MINIMUM_MARKS",
+    "MAXIMUM_FAMILY_INCOME",
+    "MINIMUM_AGE",
+    "MAXIMUM_AGE",
+    "DOMICILE",
+    "CATEGORY",
+    "COURSE",
+    "YEAR_OF_STUDY",
+    "INSTITUTION_TYPE",
+    "ATTENDANCE",
+    "REQUIRED_DOCUMENT",
+    "APPLICATION_OPEN_DATE",
+    "APPLICATION_CLOSE_DATE",
+    "RENEWAL_CONDITION",
+    "EXCEPTION",
+    "OTHER_CONDITION"
+  ],
+  "document_match_status": [
+    "AVAILABLE",
+    "MISSING",
+    "NEEDS_REVIEW",
+    "EXPIRED"
+  ],
+  "eligibility_status": [
+    "PASS",
+    "FAIL",
+    "UNKNOWN"
+  ],
+  "warning": "These are project taxonomies, not government-defined classifications. Preserve source text and evidence for every extracted value."
+}

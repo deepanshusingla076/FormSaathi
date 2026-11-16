@@ -1,3 +1,13 @@
+-- FormSaathi Database Schema
+-- Copyright (c) 2024-2026 FormSaathi Technologies Pvt. Ltd.
+-- All rights reserved.
+-- 
+-- For older databases, apply only migrations whose changes are missing.
+-- A new database needs migrations 003 and 004 after this schema.
+--
+-- applicant_profiles (migration 003) links 1-to-1 with users(id)
+-- and stores user eligibility attributes for scheme evaluation.
+
 CREATE DATABASE IF NOT EXISTS formsaathi;
 USE formsaathi;
 
@@ -28,6 +38,8 @@ CREATE TABLE IF NOT EXISTS document_pages (
     document_id BIGINT NOT NULL,
     page_number INT NOT NULL,
     extracted_text MEDIUMTEXT NOT NULL,
+    extraction_method ENUM('TEXT', 'OCR') NOT NULL DEFAULT 'TEXT',
+    ocr_confidence DECIMAL(5, 3) NULL,
     CONSTRAINT fk_document_pages_document
         FOREIGN KEY (document_id) REFERENCES documents(id)
         ON DELETE CASCADE,

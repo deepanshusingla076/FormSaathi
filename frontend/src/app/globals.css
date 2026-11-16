@@ -1,26 +1,157 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --paper: #f7f3ec;
+  --cream: #fffdf8;
+  --ink: #1c2b33;
+  --ink-soft: #3f4c53;
+  --muted: #6b6458;
+  --stone: #e6e0d4;
+  --stone-strong: #cfc6b6;
+  --forest: #1f4d3a;
+  --forest-hover: #173b2c;
+  --forest-soft: #e4eee8;
+  --terracotta: #c45c26;
+  --terracotta-hover: #a64b1d;
+  --terracotta-soft: #f6e6dc;
+  --success: #2f6f4e;
+  --warning: #a15c12;
+  --danger: #9b2c2c;
+  --shadow: 0 10px 30px -18px rgb(28 43 51 / 0.28);
+  --shadow-hover: 0 16px 36px -20px rgb(28 43 51 / 0.38);
+}
+
+html.dark {
+  --paper: #111817;
+  --cream: #18211f;
+  --ink: #edf4ef;
+  --ink-soft: #c4d0c9;
+  --muted: #91a39a;
+  --stone: #2a3934;
+  --stone-strong: #40534b;
+  --forest: #8bc6a5;
+  --forest-hover: #a7d8ba;
+  --forest-soft: #203d31;
+  --terracotta: #f0a070;
+  --terracotta-hover: #ffc09a;
+  --terracotta-soft: #492d20;
+  --success: #8bd1a5;
+  --warning: #efbd70;
+  --danger: #ff9a9a;
+  --shadow: 0 14px 36px -20px rgb(0 0 0 / 0.6);
+  --shadow-hover: 0 20px 44px -22px rgb(0 0 0 / 0.75);
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-paper: var(--paper);
+  --color-cream: var(--cream);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-muted: var(--muted);
+  --color-stone: var(--stone);
+  --color-stone-strong: var(--stone-strong);
+  --color-forest: var(--forest);
+  --color-forest-hover: var(--forest-hover);
+  --color-forest-soft: var(--forest-soft);
+  --color-terracotta: var(--terracotta);
+  --color-terracotta-hover: var(--terracotta-hover);
+  --color-terracotta-soft: var(--terracotta-soft);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-danger: var(--danger);
+  --font-sans: var(--font-manrope);
+  --font-display: var(--font-fraunces);
+  --font-mono: var(--font-ibm-plex-mono);
+  --shadow-lift: var(--shadow);
+  --shadow-lift-hover: var(--shadow-hover);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+* {
+  border-color: var(--stone);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-manrope), "Segoe UI", sans-serif;
+}
+
+body,
+button,
+input,
+textarea,
+select {
+  transition:
+    background-color 180ms ease,
+    border-color 180ms ease,
+    color 180ms ease,
+    box-shadow 180ms ease;
+}
+
+h1,
+h2,
+h3,
+.font-display {
+  font-family: var(--font-fraunces), Georgia, serif;
+  letter-spacing: -0.02em;
+}
+
+::selection {
+  background: var(--forest-soft);
+  color: var(--ink);
+}
+
+:focus-visible {
+  outline: 2px solid var(--forest);
+  outline-offset: 2px;
+}
+
+.paper-grid {
+  background-image:
+    linear-gradient(to right, rgb(28 43 51 / 0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(28 43 51 / 0.035) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-rise {
+  animation: rise 220ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .animate-rise,
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
 }

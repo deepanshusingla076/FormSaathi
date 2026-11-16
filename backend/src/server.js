@@ -1,3 +1,8 @@
+/**
+ * FormSaathi — Intelligent Document & Application Preparation Platform
+ * Copyright (c) 2024-2026 FormSaathi Technologies Pvt. Ltd.
+ * All rights reserved.
+ */
 const cors = require("cors");
 const cookieParser = require("cookie-parser");
 const dotenv = require("dotenv");
@@ -43,6 +48,8 @@ app.get("/api/health", (_request, response) => {
 
 app.use("/api/auth", authLimiter, require("./routes/auth"));
 app.use("/api/documents", require("./routes/documents"));
+app.use("/api/applications", require("./routes/applications"));
+app.use("/api/eligibility", require("./routes/eligibility"));
 
 app.use((_request, response) => {
   response.status(404).json({

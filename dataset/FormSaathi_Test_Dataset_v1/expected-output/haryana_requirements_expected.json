@@ -1,0 +1,54 @@
+{
+  "source_document": "haryana_scbc_2026_synthetic.pdf",
+  "note": "Hand-labeled expected NLP extraction output",
+  "requirements": [
+    {
+      "requirement_type": "domicile_requirement",
+      "source_page": 2,
+      "description_contains": "Haryana"
+    },
+    {
+      "requirement_type": "income_limit",
+      "operator": "<=",
+      "required_value": 400000.0,
+      "unit": "INR/year",
+      "source_page": 2,
+      "description_contains": "4 lakh"
+    },
+    {
+      "requirement_type": "percentage_threshold",
+      "operator": ">=",
+      "required_value": 60.0,
+      "unit": "percentage",
+      "source_page": 2,
+      "description_contains": "60%"
+    },
+    {
+      "requirement_type": "age_limit",
+      "operator": "<=",
+      "required_value": 30.0,
+      "unit": "years",
+      "source_page": 2
+    },
+    {
+      "requirement_type": "caste_category",
+      "source_page": 2,
+      "description_contains": "SC"
+    },
+    {
+      "requirement_type": "document_required",
+      "source_page": 3,
+      "description_contains": "Aadhaar"
+    },
+    {
+      "requirement_type": "document_required",
+      "source_page": 3,
+      "description_contains": "income certificate"
+    },
+    {
+      "requirement_type": "deadline",
+      "source_page": 3,
+      "description_contains": "31/08/2026"
+    }
+  ]
+}

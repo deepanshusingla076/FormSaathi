@@ -1,3 +1,8 @@
+/**
+ * FormSaathi — Intelligent Document & Application Preparation Platform
+ * Copyright (c) 2024-2026 FormSaathi Technologies Pvt. Ltd.
+ * All rights reserved.
+ */
 const bcrypt = require("bcryptjs");
 const express = require("express");
 const { z } = require("zod");
@@ -104,8 +109,23 @@ router.post("/login", async (request, response, next) => {
   }
 });
 
-router.get("/me", requireAuth, (request, response) => {
-  response.json({ success: true, data: { user: request.user } });
+router.get("/me", requireAuth, async (request, response, next) => {
+  try {
+    const [rows] = await getPool().execute(
+      "SELECT id, username, email FROM users WHERE id = ? LIMIT 1",
+      [request.user.id],
+    );
+    if (!rows[0]) {
+      return response.status(401).json({
+        success: false,
+        message: "Authentication is required",
+        errorCode: "AUTH_REQUIRED",
+      });
+    }
+    response.json({ success: true, data: { user: rows[0] } });
+  } catch (error) {
+    next(error);
+  }
 });
 
 router.post("/logout", (_request, response) => {

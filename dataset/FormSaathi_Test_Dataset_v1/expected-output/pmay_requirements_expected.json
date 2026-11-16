@@ -1,0 +1,44 @@
+{
+  "source_document": "pmay_urban_2026_synthetic.pdf",
+  "note": "Expected output for government housing scheme (non-student)",
+  "requirements": [
+    {
+      "requirement_type": "poverty_line_status",
+      "source_page": 2,
+      "description_contains": "BPL"
+    },
+    {
+      "requirement_type": "income_limit",
+      "operator": "<=",
+      "required_value": 300000.0,
+      "unit": "INR/year",
+      "source_page": 2,
+      "description_contains": "3 lakh"
+    },
+    {
+      "requirement_type": "domicile_requirement",
+      "source_page": 2,
+      "description_contains": "India"
+    },
+    {
+      "requirement_type": "occupation_requirement",
+      "source_page": 2,
+      "description_contains": "construction worker"
+    },
+    {
+      "requirement_type": "document_required",
+      "source_page": 3,
+      "description_contains": "Aadhaar"
+    },
+    {
+      "requirement_type": "document_required",
+      "source_page": 3,
+      "description_contains": "ration card"
+    },
+    {
+      "requirement_type": "deadline",
+      "source_page": 3,
+      "description_contains": "31/12/2026"
+    }
+  ]
+}
