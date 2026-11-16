@@ -85,7 +85,7 @@ export default function Home() {
                 one private plan.
               </h1>
               <p className="mt-5 max-w-xl text-base leading-7 text-ink-soft">
-                FormSaathi is for anyone navigating India's government
+                FormSaathi is for anyone navigating India&apos;s government
                 paperwork — students applying for scholarships, families
                 preparing housing scheme documents, job seekers tracking
                 employment programmes, or farmers collecting subsidy
@@ -132,7 +132,7 @@ export default function Home() {
                 Government notices are long. Family folders are not.
               </h2>
               <p className="mt-4 text-base leading-7 text-ink-soft">
-                Whether it's PM Awas Yojana documents, PMKVY skill training
+                Whether it&apos;s PM Awas Yojana documents, PMKVY skill training
                 guidelines, a state employment notification, or a scholarship
                 circular — the paperwork asks for income proof, identity
                 certificates, marksheets, ration cards, land records, and

@@ -80,6 +80,7 @@ export type SourceRecord = {
 
 export type CasteCategory = "GENERAL" | "OBC" | "SC" | "ST" | "EWS";
 export type InstitutionType = "GOVERNMENT" | "PRIVATE_AIDED" | "PRIVATE_UNAIDED";
+export type Gender = "MALE" | "FEMALE" | "OTHER";
 
 export type ApplicantProfile = {
   user_id: number;
@@ -92,6 +93,9 @@ export type ApplicantProfile = {
   institution_type: InstitutionType | null;
   state_of_domicile: string | null;
   date_of_birth: string | null;
+  course?: string | null;
+  academic_year?: string | null;
+  gender?: Gender | null;
 };
 
 export type RequirementType =
@@ -145,4 +149,54 @@ export type EligibilityEvaluation = {
   requirement_results: RequirementResult[];
   disclaimer: string;
   message?: string;
+};
+
+// ---- Scholarship Recommendation Types ----
+
+export type EvaluatedCriterion = {
+  id: number;
+  criterion_type: string;
+  description: string;
+  operator: string;
+  threshold: number | null;
+  required_text: string | null;
+  is_mandatory: boolean;
+  weight: number;
+  status: "MEETS" | "FAILS" | "NEEDS_REVIEW" | "NOT_CHECKED";
+  user_value: string | number | null;
+  notes: string;
+};
+
+export type ScholarshipRecommendation = {
+  id: number;
+  code: string;
+  name: string;
+  authority: string;
+  description: string;
+  benefits: string;
+  eligible_courses: string | null;
+  target_categories: string | null;
+  target_gender: string;
+  target_state: string | null;
+  min_percentage: number | null;
+  max_income: number | null;
+  deadline: string | null;
+  days_remaining: number | null;
+  official_portal_url: string;
+  guidelines_url: string | null;
+  match_score: number;
+  overall_status: EligibilityStatus;
+  reasons: string[];
+  failed_conditions: string[];
+  missing_info: string[];
+  required_documents: string[];
+  criteria: EvaluatedCriterion[];
+};
+
+export type RecommendationSummary = {
+  total: number;
+  likelyEligible: number;
+  needsReview: number;
+  likelyIneligible: number;
+  incompleteData: number;
 };

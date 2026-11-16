@@ -21,6 +21,9 @@ const profileSchema = z.object({
   institution_type: z.enum(["GOVERNMENT", "PRIVATE_AIDED", "PRIVATE_UNAIDED"]).nullable().optional(),
   state_of_domicile: z.string().max(60).nullable().optional(),
   date_of_birth: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable().optional(),
+  course: z.string().max(100).nullable().optional(),
+  academic_year: z.string().max(50).nullable().optional(),
+  gender: z.enum(["MALE", "FEMALE", "OTHER"]).nullable().optional(),
 });
 
 router.get("/profile", async (request, response, next) => {
@@ -42,25 +45,32 @@ router.put("/profile", async (request, response, next) => {
       [request.user.id],
     );
     const values = [
-      payload.annual_income ?? null, payload.caste_category ?? null,
-      payload.disability_status ?? false, payload.tenth_percentage ?? null,
-      payload.twelfth_percentage ?? null, payload.graduation_cgpa ?? null,
-      payload.institution_type ?? null, payload.state_of_domicile ?? null,
+      payload.annual_income ?? null,
+      payload.caste_category ?? null,
+      payload.disability_status ?? false,
+      payload.tenth_percentage ?? null,
+      payload.twelfth_percentage ?? null,
+      payload.graduation_cgpa ?? null,
+      payload.institution_type ?? null,
+      payload.state_of_domicile ?? null,
       payload.date_of_birth ?? null,
+      payload.course ?? null,
+      payload.academic_year ?? null,
+      payload.gender ?? null,
     ];
     if (existing.length > 0) {
       await pool.execute(
         `UPDATE applicant_profiles SET annual_income=?, caste_category=?,
          disability_status=?, tenth_percentage=?, twelfth_percentage=?,
          graduation_cgpa=?, institution_type=?, state_of_domicile=?,
-         date_of_birth=? WHERE user_id=?`,
+         date_of_birth=?, course=?, academic_year=?, gender=? WHERE user_id=?`,
         [...values, request.user.id],
       );
     } else {
       await pool.execute(
         `INSERT INTO applicant_profiles (user_id, annual_income, caste_category,
          disability_status, tenth_percentage, twelfth_percentage, graduation_cgpa,
-         institution_type, state_of_domicile, date_of_birth) VALUES (?,?,?,?,?,?,?,?,?,?)`,
+         institution_type, state_of_domicile, date_of_birth, course, academic_year, gender) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)`,
         [request.user.id, ...values],
       );
     }

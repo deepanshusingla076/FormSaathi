@@ -1,45 +1,45 @@
 @import "tailwindcss";
 
 :root {
-  --paper: #f7f3ec;
-  --cream: #fffdf8;
-  --ink: #1c2b33;
-  --ink-soft: #3f4c53;
-  --muted: #6b6458;
-  --stone: #e6e0d4;
-  --stone-strong: #cfc6b6;
-  --forest: #1f4d3a;
-  --forest-hover: #173b2c;
-  --forest-soft: #e4eee8;
-  --terracotta: #c45c26;
-  --terracotta-hover: #a64b1d;
-  --terracotta-soft: #f6e6dc;
-  --success: #2f6f4e;
-  --warning: #a15c12;
-  --danger: #9b2c2c;
-  --shadow: 0 10px 30px -18px rgb(28 43 51 / 0.28);
-  --shadow-hover: 0 16px 36px -20px rgb(28 43 51 / 0.38);
+  --paper: #f8f6f0;
+  --cream: #ffffff;
+  --ink: #14211d;
+  --ink-soft: #384841;
+  --muted: #6b7a73;
+  --stone: #e5dfd5;
+  --stone-strong: #ccc3b5;
+  --forest: #144d36;
+  --forest-hover: #0e3b29;
+  --forest-soft: #e2efe8;
+  --terracotta: #c85324;
+  --terracotta-hover: #aa4218;
+  --terracotta-soft: #faebe3;
+  --success: #1e7048;
+  --warning: #b46b0a;
+  --danger: #b52a2a;
+  --shadow: 0 4px 20px -4px rgb(20 33 29 / 0.08), 0 2px 6px -2px rgb(20 33 29 / 0.04);
+  --shadow-hover: 0 12px 28px -6px rgb(20 33 29 / 0.14), 0 4px 10px -2px rgb(20 33 29 / 0.06);
 }
 
 html.dark {
-  --paper: #111817;
-  --cream: #18211f;
-  --ink: #edf4ef;
-  --ink-soft: #c4d0c9;
-  --muted: #91a39a;
-  --stone: #2a3934;
-  --stone-strong: #40534b;
-  --forest: #8bc6a5;
-  --forest-hover: #a7d8ba;
-  --forest-soft: #203d31;
-  --terracotta: #f0a070;
-  --terracotta-hover: #ffc09a;
-  --terracotta-soft: #492d20;
-  --success: #8bd1a5;
-  --warning: #efbd70;
-  --danger: #ff9a9a;
-  --shadow: 0 14px 36px -20px rgb(0 0 0 / 0.6);
-  --shadow-hover: 0 20px 44px -22px rgb(0 0 0 / 0.75);
+  --paper: #0c1311;
+  --cream: #131c19;
+  --ink: #f0f7f3;
+  --ink-soft: #c0d1c8;
+  --muted: #80968c;
+  --stone: #22322c;
+  --stone-strong: #334840;
+  --forest: #66c195;
+  --forest-hover: #82d4ab;
+  --forest-soft: #142e22;
+  --terracotta: #f28d5d;
+  --terracotta-hover: #fca880;
+  --terracotta-soft: #3a1f14;
+  --success: #66c195;
+  --warning: #f5af4d;
+  --danger: #f87171;
+  --shadow: 0 8px 24px -6px rgb(0 0 0 / 0.5);
+  --shadow-hover: 0 16px 36px -8px rgb(0 0 0 / 0.7);
 }
 
 @theme inline {
@@ -66,6 +66,14 @@ html.dark {
   --shadow-lift-hover: var(--shadow-hover);
 }
 
+/* Bulletproof Global SVG & Icon sizing rules */
+svg {
+  display: inline-block;
+  vertical-align: middle;
+  flex-shrink: 0;
+  max-width: 100%;
+}
+
 * {
   border-color: var(--stone);
 }
@@ -89,7 +97,9 @@ html {
 body {
   background: var(--paper);
   color: var(--ink);
-  font-family: var(--font-manrope), "Segoe UI", sans-serif;
+  font-family: var(--font-manrope), "Segoe UI", system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 body,
@@ -98,10 +108,10 @@ input,
 textarea,
 select {
   transition:
-    background-color 180ms ease,
-    border-color 180ms ease,
-    color 180ms ease,
-    box-shadow 180ms ease;
+    background-color 150ms ease,
+    border-color 150ms ease,
+    color 150ms ease,
+    box-shadow 150ms ease;
 }
 
 h1,
@@ -114,7 +124,7 @@ h3,
 
 ::selection {
   background: var(--forest-soft);
-  color: var(--ink);
+  color: var(--forest);
 }
 
 :focus-visible {
@@ -124,9 +134,25 @@ h3,
 
 .paper-grid {
   background-image:
-    linear-gradient(to right, rgb(28 43 51 / 0.035) 1px, transparent 1px),
-    linear-gradient(to bottom, rgb(28 43 51 / 0.035) 1px, transparent 1px);
-  background-size: 28px 28px;
+    linear-gradient(to right, rgb(20 33 29 / 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(20 33 29 / 0.04) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+/* Custom premium scrollbar */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--stone-strong);
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--muted);
 }
 
 @keyframes rise {
@@ -141,7 +167,7 @@ h3,
 }
 
 .animate-rise {
-  animation: rise 220ms ease-out;
+  animation: rise 220ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 @media (prefers-reduced-motion: reduce) {

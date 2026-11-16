@@ -130,3 +130,115 @@ def test_summary_counts():
     data = response.json()
     assert "summary" in data
     assert data["summary"]["total"] == 2
+
+
+def test_evaluate_scholarship_eligible():
+    scholarship = {
+        "code": "FS-CSSS-2026",
+        "name": "Central Sector Scheme",
+        "authority": "MoE",
+    }
+    criteria = [
+        {
+            "requirement_type": "income_limit",
+            "operator": "<=",
+            "required_value": 450000,
+            "is_mandatory": True,
+            "weight": 40,
+        },
+        {
+            "requirement_type": "percentage_threshold",
+            "operator": ">=",
+            "required_value": 80,
+            "is_mandatory": True,
+            "weight": 40,
+        },
+        {
+            "requirement_type": "document_required",
+            "required_text": "Income Certificate",
+            "is_mandatory": True,
+            "weight": 20,
+        },
+    ]
+    profile = {
+        "annual_income": 300000,
+        "twelfth_percentage": 85.0,
+        "state_of_domicile": "Haryana",
+    }
+    response = client.post(
+        "/eligibility/evaluate-scholarship",
+        json={"scholarship": scholarship, "criteria": criteria, "profile": profile},
+    )
+    assert response.status_code == 200
+    data = response.json()
+    assert data["match_score"] >= 80
+    assert data["overall_status"] in ("LIKELY_ELIGIBLE", "NEEDS_REVIEW")
+    assert len(data["reasons"]) >= 2
+    assert len(data["failed_conditions"]) == 0
+    assert "Income Certificate" in data["required_documents"]
+
+
+def test_evaluate_scholarship_ineligible_income():
+    scholarship = {"code": "FS-SC-POSTMATRIC", "name": "Post-Matric SC"}
+    criteria = [
+        {
+            "requirement_type": "income_limit",
+            "operator": "<=",
+            "required_value": 250000,
+            "is_mandatory": True,
+            "weight": 50,
+        },
+        {
+            "requirement_type": "caste_category",
+            "required_text": "SC",
+            "is_mandatory": True,
+            "weight": 50,
+        },
+    ]
+    # Income exceeds 2.5 Lakhs
+    profile = {
+        "annual_income": 600000,
+        "caste_category": "SC",
+    }
+    response = client.post(
+        "/eligibility/evaluate-scholarship",
+        json={"scholarship": scholarship, "criteria": criteria, "profile": profile},
+    )
+    assert response.status_code == 200
+    data = response.json()
+    assert data["overall_status"] == "LIKELY_INELIGIBLE"
+    assert data["match_score"] <= 30
+    assert any("Income" in f for f in data["failed_conditions"])
+
+
+def test_evaluate_scholarship_gender_and_disability():
+    scholarship = {"code": "FS-PRAGATI-2026", "name": "AICTE Pragati"}
+    criteria = [
+        {
+            "requirement_type": "gender_requirement",
+            "required_text": "FEMALE",
+            "is_mandatory": True,
+            "weight": 50,
+        },
+        {
+            "requirement_type": "income_limit",
+            "operator": "<=",
+            "required_value": 800000,
+            "is_mandatory": True,
+            "weight": 50,
+        },
+    ]
+    # Male applicant should fail gender condition
+    profile = {
+        "annual_income": 200000,
+        "gender": "MALE",
+    }
+    response = client.post(
+        "/eligibility/evaluate-scholarship",
+        json={"scholarship": scholarship, "criteria": criteria, "profile": profile},
+    )
+    assert response.status_code == 200
+    data = response.json()
+    assert data["overall_status"] == "LIKELY_INELIGIBLE"
+    assert any("restricted to FEMALE" in f for f in data["failed_conditions"])
+

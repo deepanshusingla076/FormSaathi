@@ -12,7 +12,10 @@ import os
 import re
 from io import BytesIO
 
-import fitz
+try:
+    import pymupdf as fitz
+except ImportError:
+    import fitz
 import pytesseract
 from fastapi import APIRouter, File, HTTPException, UploadFile
 from PIL import Image
@@ -120,15 +123,12 @@ async def extract_text(file: UploadFile = File(...)) -> dict:
             if len(re.sub(r"\s+", "", text)) < OCR_MIN_CHARACTERS:
                 try:
                     text, confidence = _ocr_page(page)
-                except pytesseract.TesseractNotFoundError as error:
-                    raise HTTPException(
-                        status_code=503,
-                        detail=(
-                            "OCR is required for this scanned PDF but "
-                            "Tesseract is not installed."
-                        ),
-                    ) from error
-                extraction_method = "OCR"
+                    extraction_method = "OCR"
+                except pytesseract.TesseractNotFoundError:
+                    if not text:
+                        text = "[Scanned or image page — OCR unavailable: Tesseract OCR is not installed]"
+                    extraction_method = "TEXT"
+                    confidence = None
             combined_text.append(text)
             pages.append({
                 "page": page_number,

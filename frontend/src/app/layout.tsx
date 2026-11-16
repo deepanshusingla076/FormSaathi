@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Fraunces, IBM_Plex_Mono, Manrope } from "next/font/google";
 import { ToastProvider } from "@/components/ui/toaster";
 import { ThemeProvider } from "@/components/theme/theme-provider";
-import "./globals.css";
+import "./tailwind.css";
 
 const manrope = Manrope({
   variable: "--font-manrope",

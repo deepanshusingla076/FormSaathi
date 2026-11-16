@@ -50,6 +50,7 @@ app.use("/api/auth", authLimiter, require("./routes/auth"));
 app.use("/api/documents", require("./routes/documents"));
 app.use("/api/applications", require("./routes/applications"));
 app.use("/api/eligibility", require("./routes/eligibility"));
+app.use("/api/recommendations", require("./routes/recommendations"));
 
 app.use((_request, response) => {
   response.status(404).json({
@@ -71,12 +72,15 @@ app.use((error, _request, response, _next) => {
   }
 
   const statusCode = Number.isInteger(error.statusCode) ? error.statusCode : 500;
+  const message =
+    error.message && statusCode !== 500
+      ? error.message
+      : statusCode === 400
+      ? "The request body is invalid"
+      : "An unexpected server error occurred";
   response.status(statusCode).json({
     success: false,
-    message:
-      statusCode === 400
-        ? "The request body is invalid"
-        : "An unexpected server error occurred",
+    message,
     errorCode: statusCode === 400 ? "INVALID_REQUEST" : "INTERNAL_SERVER_ERROR",
   });
 });

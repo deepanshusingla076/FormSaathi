@@ -1,0 +1,74 @@
+{
+  "timestamp": "2026-11-16T18:01:33.945Z",
+  "system": {
+    "node": "v20.17.0",
+    "platform": "win32",
+    "arch": "x64"
+  },
+  "suites": [
+    {
+      "name": "Backend Test Suite (Node.js)",
+      "durationMs": 841,
+      "passed": 30,
+      "failed": 0,
+      "total": 30,
+      "status": "PASSED",
+      "rawOutput": "TAP version 13\n# Subtest: registration — valid input accepted\nok 1 - registration — valid input accepted\n  ---\n  duration_ms: 3.3911\n  ...\n# Subtest: registration — weak password rejected\nok 2 - registration — weak password rejected\n  ---\n  duration_ms: 0.4809\n  ...\n# Subtest: registration — password mismatch rejected\nok 3 - registration — password mismatch rejected\n  ---\n  duration_ms: 0.2567\n  ...\n# Subtest: registration — invalid username rejected\nok 4 - registration — invalid username rejected\n  ---\n  duration_ms: 0.2498\n  ...\n# Subtest: registration — short username rejected\nok 5 - registration — short username rejected\n  ---\n  duration_ms: 0.2005\n  ...\n# Subtest: profile — valid profile accepted\nok 6 - profile — valid profile accepted\n  ---\n  duration_ms: 1.0913\n  ...\n# Subtest: profile — empty object accepted\nok 7 - profile — empty object accepted\n  ---\n  duration_ms: 0.1947\n  ...\n# Subtest: profile — invalid caste rejected\nok 8 - profile — invalid caste rejected\n  ---\n  duration_ms: 0.1461\n  ...\n# Subtest: profile — percentage over 100 rejected\nok 9 - profile — percentage over 100 rejected\n  ---\n  duration_ms: 0.2365\n  ...\n# Subtest: profile — negative income rejected\nok 10 - profile — negative income rejected\n  ---\n  duration_ms: 0.3026\n  ...\n# Subtest: checklist item — valid title accepted\nok 11 - checklist item — valid title accepted\n  ---\n  duration_ms: 2.7888\n  ...\n# Subtest: checklist item — empty title rejected\nok 12 - checklist item — empty title rejected\n  ---\n  duration_ms: 0.2329\n  ...\n# Subtest: checklist item — status update toggles completed flag\nok 13 - checklist item — status update toggles completed flag\n  ---\n  duration_ms: 0.6935\n  ...\n# Subtest: checklist generator — personalizes documents for reserved category student\nok 14 - checklist generator — personalizes documents for reserved category student\n  ---\n  duration_ms: 0.3161\n  ...\n# Subtest: checklist generator — prevents duplicate entries\nok 15 - checklist generator — prevents duplicate entries\n  ---\n  duration_ms: 0.172\n  ...\n# Subtest: E2E — High-achieving Haryana female science student matches POSE, CSSS, and Pragati\nok 16 - E2E — High-achieving Haryana female science student matches POSE, CSSS, and Pragati\n  ---\n  duration_ms: 62.9092\n  ...\n# Subtest: E2E — High-income student fails income ceiling across income-tested scholarships\nok 17 - E2E — High-income student fails income ceiling across income-tested scholarships\n  ---\n  duration_ms: 1.0064\n  ...\n# Subtest: E2E — Low-percentage student fails merit cutoffs but remains eligible for minimum-pass schemes\nok 18 - E2E — Low-percentage student fails merit cutoffs but remains eligible for minimum-pass schemes\n  ---\n  duration_ms: 0.3677\n  ...\n# Subtest: E2E — Empty/Unfilled profile produces INCOMPLETE_DATA with missing info prompts\nok 19 - E2E — Empty/Unfilled profile produces INCOMPLETE_DATA with missing info prompts\n  ---\n  duration_ms: 0.2599\n  ...\n# Subtest: E2E — Domicile restrictions: Non-Haryana student disqualified from state-specific schemes\nok 20 - E2E — Domicile restrictions: Non-Haryana student disqualified from state-specific schemes\n  ---\n  duration_ms: 0.3314\n  ...\n# Subtest: E2E — Benchmark Disability Student qualifies for DEPwD Disability scheme\nok 21 - E2E — Benchmark Disability Student qualifies for DEPwD Disability scheme\n  ---\n  duration_ms: 0.3554\n  ...\n# Subtest: E2E — Gender restriction: Male student disqualified from AICTE Pragati Girls Scheme\nok 22 - E2E — Gender restriction: Male student disqualified from AICTE Pragati Girls Scheme\n  ---\n  duration_ms: 0.2178\n  ...\n# Subtest: recommendations — student meeting all conditions gets high match score and LIKELY_ELIGIBLE / NEEDS_REVIEW\nok 23 - recommendations — student meeting all conditions gets high match score and LIKELY_ELIGIBLE / NEEDS_REVIEW\n  ---\n  duration_ms: 22.5066\n  ...\n# Subtest: recommendations — student failing income requirement gets LIKELY_INELIGIBLE and low match score\nok 24 - recommendations — student failing income requirement gets LIKELY_INELIGIBLE and low match score\n  ---\n  duration_ms: 0.4204\n  ...\n# Subtest: recommendations — student failing academic marks gets LIKELY_INELIGIBLE\nok 25 - recommendations — student failing academic marks gets LIKELY_INELIGIBLE\n  ---\n  duration_ms: 0.225\n  ...\n# Subtest: recommendations — student with missing profile information gets INCOMPLETE_DATA\nok 26 - recommendations — student with missing profile information gets INCOMPLETE_DATA\n  ---\n  duration_ms: 0.1812\n  ...\n# Subtest: recommendations — SC Post-Matric reservation category matching\nok 27 - recommendations — SC Post-Matric reservation category matching\n  ---\n  duration_ms: 0.4403\n  ...\n# Subtest: recommendations — AICTE Pragati female-only gender requirement\nok 28 - recommendations — AICTE Pragati female-only gender requirement\n  ---\n  duration_ms: 0.2654\n  ...\n# Subtest: recommendations — state domicile requirement evaluation\nok 29 - recommendations — state domicile requirement evaluation\n  ---\n  duration_ms: 0.2341\n  ...\n# Subtest: recommendations — disability requirement evaluation\nok 30 - recommendations — disability requirement evaluation\n  ---\n  duration_ms: 0.1329\n  ...\n1..30\n# tests 30\n# suites 0\n# pass 30\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 773.077\n\n"
+    },
+    {
+      "name": "AI Services Test Suite (Pytest)",
+      "durationMs": 1827,
+      "passed": 26,
+      "failed": 0,
+      "total": 26,
+      "status": "PASSED",
+      "rawOutput": "============================= test session starts =============================\r\nplatform win32 -- Python 3.12.0, pytest-9.2.0, pluggy-1.7.0 -- C:\\Users\\Lavish Garg\\OneDrive\\Desktop\\Projects\\FormSaathi\\ai-services\\.venv\\Scripts\\python.exe\r\ncachedir: .pytest_cache\r\nrootdir: C:\\Users\\Lavish Garg\\OneDrive\\Desktop\\Projects\\FormSaathi\\ai-services\r\nplugins: anyio-4.16.0\r\ncollecting ... collected 26 items\r\n\r\ntests/test_eligibility.py::test_evaluate_eligible PASSED                 [  3%]\r\ntests/test_eligibility.py::test_evaluate_ineligible_income PASSED        [  7%]\r\ntests/test_eligibility.py::test_evaluate_ineligible_age PASSED           [ 11%]\r\ntests/test_eligibility.py::test_evaluate_incomplete_data PASSED          [ 15%]\r\ntests/test_eligibility.py::test_evaluate_percentage_pass PASSED          [ 19%]\r\ntests/test_eligibility.py::test_evaluate_percentage_fail PASSED          [ 23%]\r\ntests/test_eligibility.py::test_disclaimer_always_present PASSED         [ 26%]\r\ntests/test_eligibility.py::test_summary_counts PASSED                    [ 30%]\r\ntests/test_eligibility.py::test_evaluate_scholarship_eligible PASSED     [ 34%]\r\ntests/test_eligibility.py::test_evaluate_scholarship_ineligible_income PASSED [ 38%]\r\ntests/test_eligibility.py::test_evaluate_scholarship_gender_and_disability PASSED [ 42%]\r\ntests/test_nlp.py::test_extract_requirements_income PASSED               [ 46%]\r\ntests/test_nlp.py::test_extract_requirements_percentage PASSED           [ 50%]\r\ntests/test_nlp.py::test_extract_requirements_caste PASSED                [ 53%]\r\ntests/test_nlp.py::test_extract_requirements_documents PASSED            [ 57%]\r\ntests/test_nlp.py::test_extract_requirements_domicile PASSED             [ 61%]\r\ntests/test_nlp.py::test_extract_requirements_deadline PASSED             [ 65%]\r\ntests/test_nlp.py::test_govt_scheme_bpl PASSED                           [ 69%]\r\ntests/test_nlp.py::test_govt_scheme_occupation PASSED                    [ 73%]\r\ntests/test_nlp.py::test_all_requirements_need_review PASSED              [ 76%]\r\ntests/test_nlp.py::test_disclaimer_present PASSED                        [ 80%]\r\ntests/test_nlp.py::test_empty_text_returns_no_requirements PASSED        [ 84%]\r\ntests/test_extract.py::test_health_endpoint PASSED                       [ 88%]\r\ntests/test_extract.py::test_extract_text_no_file PASSED                  [ 92%]\r\ntests/test_extract.py::test_extract_text_wrong_type PASSED               [ 96%]\r\ntests/test_extract.py::test_extract_text_corrupted_pdf PASSED            [100%]\r\n\r\n============================== warnings summary ===============================\r\n.venv\\Lib\\site-packages\\fastapi\\testclient.py:1\r\n  C:\\Users\\Lavish Garg\\OneDrive\\Desktop\\Projects\\FormSaathi\\ai-services\\.venv\\Lib\\site-packages\\fastapi\\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.\r\n    from starlette.testclient import TestClient as TestClient  # noqa\r\n\r\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\r\n======================== 26 passed, 1 warning in 0.94s ========================\r\n\n"
+    },
+    {
+      "name": "Frontend Static Lint (ESLint)",
+      "durationMs": 11877,
+      "passed": 1,
+      "failed": 0,
+      "total": 1,
+      "status": "PASSED",
+      "rawOutput": "\n> frontend@0.1.0 lint\n> eslint\n\n\n"
+    },
+    {
+      "name": "Frontend Production Build (Next.js)",
+      "durationMs": 15386,
+      "passed": 1,
+      "failed": 0,
+      "total": 1,
+      "status": "PASSED",
+      "rawOutput": "\n> frontend@0.1.0 prebuild\n> npm run build:css\n\n\n> frontend@0.1.0 build:css\n> npx @tailwindcss/cli -i ./src/app/globals.css -o ./src/app/tailwind.css --minify\n\n\n> frontend@0.1.0 build\n> next build\n\n▲ Next.js 16.4.6 (Turbopack)\n✓ Running next.config.ts took 49ms\n- Cache Components enabled\n- Partial Prefetching enabled\n\n  Creating an optimized production build ...\n✓ Compiled successfully in 841ms\n  Running TypeScript ...\n  Finished TypeScript in 4.7s ...\n  Collecting page data using 15 workers ...\n  Generating static pages using 15 workers (0/14) ...\n  Generating static pages using 15 workers (3/14) \r\n  Generating static pages using 15 workers (6/14) \r\n  Generating static pages using 15 workers (10/14) \r\n✓ Generating static pages using 15 workers (14/14) in 2.6s\n  Finalizing page optimization ...\n\nRoute (app)\n┌ ○ /\n├ ○ /_not-found\n├ ○ /api/health\n├ ○ /applications\n├   /applications/[id]\n│ └ ◐ /applications/[id]\n├ ○ /dashboard\n├ ○ /documents\n├ ○ /eligibility\n├ ○ /login\n├ ○ /recommendations\n├ ○ /register\n└ ○ /sources\n\n\n○  (Static)             prerendered as static content\n◐  (Partial Prerender)  prerendered as static HTML with dynamic server-streamed content\n\n\n\u001b[3m\u001b[1m\u001b[34m≈\u001b[39m\u001b[22m\u001b[23m tailwindcss \u001b[34mv4.3.5\u001b[39m\n\nDone in \u001b[34m173ms\u001b[39m\n"
+    },
+    {
+      "name": "MySQL Database Schema & Connection",
+      "passed": 1,
+      "failed": 0,
+      "total": 1,
+      "status": "PASSED",
+      "rawOutput": "Tables verified: applicant_profiles, applications, audit_log, checklist_items, document_pages, documents, eligibility_requirement_results, eligibility_results, extracted_requirements, requirement_evidence, requirements, scholarship_criteria, scholarships, users"
+    },
+    {
+      "name": "Service Check: Backend Health API",
+      "passed": 1,
+      "failed": 0,
+      "total": 1,
+      "status": "PASSED",
+      "rawOutput": "HTTP status 200"
+    },
+    {
+      "name": "Service Check: Frontend Server",
+      "passed": 1,
+      "failed": 0,
+      "total": 1,
+      "status": "PASSED",
+      "rawOutput": "HTTP status 200"
+    }
+  ],
+  "totalTests": 61,
+  "passedTests": 61,
+  "failedTests": 0,
+  "overallStatus": "PASSED"
+}
