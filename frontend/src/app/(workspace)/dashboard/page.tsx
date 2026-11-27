@@ -68,6 +68,14 @@ export default function DashboardPage() {
         setDocuments(docs.data.documents);
         setApplications(apps.data.applications);
         setRecommendations(recs.data.recommendations);
+      } catch (error) {
+        if (active) {
+          push({
+            title: "Could not load dashboard data",
+            description: error instanceof Error ? error.message : "Check that the backend and database are running.",
+            tone: "danger",
+          });
+        }
       } finally {
         if (active) setLoading(false);
       }
@@ -76,7 +84,7 @@ export default function DashboardPage() {
     return () => {
       active = false;
     };
-  }, []);
+  }, [push]);
 
   async function refreshApplications() {
     try {

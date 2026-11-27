@@ -1,39 +1,42 @@
 "use client";
 
-import { Monitor, Moon, Sun } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Moon, Sun } from "lucide-react";
 import { useTheme } from "./theme-provider";
+import { cn } from "@/lib/cn";
 
 export function ThemeToggle() {
   const { theme, toggleTheme } = useTheme();
-  const label = theme === "light" ? "Switch to dark mode" : "Switch to light mode";
+  const isDark = theme === "dark";
+  const label = isDark ? "Switch to light mode" : "Switch to dark mode";
 
   return (
-    <Button
-      variant="ghost"
-      size="sm"
+    <button
+      type="button"
+      role="switch"
+      aria-checked={isDark}
       aria-label={label}
       title={label}
       onClick={toggleTheme}
-      className="h-9 w-9 px-0"
-    >
-      <Sun className="h-4 w-4 dark:hidden" aria-hidden="true" />
-      <Moon className="hidden h-4 w-4 dark:block" aria-hidden="true" />
-      <span className="sr-only">{label}</span>
-    </Button>
-  );
-}
-
-export function ThemeLabel() {
-  const { theme } = useTheme();
-  return (
-    <span className="inline-flex items-center gap-1.5 text-xs text-muted">
-      {theme === "light" ? (
-        <Sun className="h-3.5 w-3.5" aria-hidden="true" />
-      ) : (
-        <Monitor className="h-3.5 w-3.5" aria-hidden="true" />
+      className={cn(
+        "relative inline-flex h-8 w-14 shrink-0 cursor-pointer items-center rounded-full border p-1 transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-forest",
+        isDark
+          ? "border-forest/40 bg-forest-soft"
+          : "border-stone-strong bg-paper hover:border-forest/40",
       )}
-      {theme === "light" ? "Light" : "Dark"}
-    </span>
+    >
+      <span
+        className={cn(
+          "flex h-6 w-6 items-center justify-center rounded-full bg-cream text-forest shadow-sm ring-1 ring-black/5 transition-transform duration-200 dark:ring-white/10",
+          isDark ? "translate-x-6" : "translate-x-0",
+        )}
+      >
+        {isDark ? (
+          <Moon className="h-3.5 w-3.5" strokeWidth={2.2} aria-hidden="true" />
+        ) : (
+          <Sun className="h-3.5 w-3.5" strokeWidth={2.2} aria-hidden="true" />
+        )}
+      </span>
+      <span className="sr-only">{label}</span>
+    </button>
   );
 }

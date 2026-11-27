@@ -7,38 +7,26 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        primary:
-          "bg-forest text-cream hover:bg-forest-hover",
-        secondary:
-          "border border-stone-strong bg-cream text-ink hover:bg-stone",
-        accent:
-          "bg-terracotta text-cream hover:bg-terracotta-hover",
+        primary: "bg-forest text-cream hover:bg-forest-hover",
+        secondary: "border border-stone-strong bg-cream text-ink hover:bg-stone",
+        accent: "bg-terracotta text-cream hover:bg-terracotta-hover",
         ghost: "text-ink-soft hover:bg-stone hover:text-ink",
-        danger: "bg-danger text-cream hover:bg-[#7f2323]",
+        danger: "bg-danger text-cream hover:bg-red-700",
       },
       size: {
-        sm: "h-9 px-3 text-sm",
+        sm: "h-9 px-3.5 text-sm",
         md: "h-11 px-4 text-sm",
-        lg: "h-12 px-5 text-base",
+        lg: "h-12 px-6 text-base",
       },
     },
-    defaultVariants: {
-      variant: "primary",
-      size: "md",
-    },
+    defaultVariants: { variant: "primary", size: "md" },
   },
 );
 
 type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> &
   VariantProps<typeof buttonVariants>;
 
-export function Button({
-  className,
-  variant,
-  size,
-  type = "button",
-  ...props
-}: ButtonProps) {
+export function Button({ className, variant, size, type = "button", ...props }: ButtonProps) {
   return (
     <button
       type={type}

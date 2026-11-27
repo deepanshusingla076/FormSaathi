@@ -1,12 +1,8 @@
-/**
- * FormSaathi — Intelligent Document & Application Preparation Platform
- * Copyright (c) 2024-2026 FormSaathi Technologies Pvt. Ltd.
- * All rights reserved.
- */
 const express = require("express");
 const { z } = require("zod");
 const { getPool } = require("../config/db");
 const { requireAuth } = require("../middleware/auth");
+const { logAudit } = require("../utils/audit");
 
 const router = express.Router();
 router.use(requireAuth);
@@ -23,7 +19,12 @@ const updateSchema = z.object({
   deadline: z
     .union([z.string().regex(/^\d{4}-\d{2}-\d{2}$/), z.literal(""), z.null()])
     .optional(),
-  status: z.enum(["DRAFT", "IN_PROGRESS", "SUBMITTED", "CLOSED"]).optional(),
+  status: z.enum([
+    "NOT_STARTED", "DRAFT", "IN_PROGRESS",
+    "DOCUMENTS_PENDING", "READY_TO_APPLY",
+    "SUBMITTED", "COMPLETED", "CLOSED",
+  ]).optional(),
+  notes: z.string().max(5000).nullable().optional(),
 });
 
 const checklistSchema = z.object({
@@ -35,14 +36,35 @@ const checklistUpdateSchema = z.object({
   completed: z.boolean().optional(),
 });
 
+const sourceDocumentSchema = z.object({
+  document_id: z.number().int().positive(),
+});
+
 function normalizeDeadline(value) {
   if (!value) return null;
   return value;
 }
 
+function normalizeDocumentType(value) {
+  return String(value || "")
+    .toLowerCase()
+    .replace(/certificate|document|proof|card|copy/g, "")
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim();
+}
+
+function documentMatchesRequirement(documentType, requirementTitle) {
+  const documentTokens = new Set(normalizeDocumentType(documentType).split(/\s+/).filter(Boolean));
+  const requirementTokens = normalizeDocumentType(requirementTitle)
+    .split(/\s+/)
+    .filter((token) => token.length > 2);
+  return requirementTokens.length > 0 &&
+    requirementTokens.some((token) => documentTokens.has(token));
+}
+
 async function getOwnedApplication(userId, applicationId) {
   const [rows] = await getPool().execute(
-    `SELECT id, name, deadline, status, created_at AS createdAt
+    `SELECT id, name, deadline, status, notes, created_at AS createdAt
      FROM applications
      WHERE id = ? AND user_id = ?
      LIMIT 1`,
@@ -50,6 +72,118 @@ async function getOwnedApplication(userId, applicationId) {
   );
   return rows[0] || null;
 }
+
+// ---- Deadline Risk Detection (must be BEFORE /:id routes) ----
+router.get("/deadline-risks", async (request, response, next) => {
+  try {
+    const [applications] = await getPool().execute(
+      `SELECT a.id, a.name, a.deadline, a.status,
+              COUNT(c.id) AS checklistTotal,
+              SUM(CASE WHEN c.completed = 1 THEN 1 ELSE 0 END) AS checklistDone
+       FROM applications a
+       LEFT JOIN checklist_items c ON c.application_id = a.id
+       WHERE a.user_id = ? AND a.deadline IS NOT NULL
+         AND a.status NOT IN ('SUBMITTED', 'COMPLETED', 'CLOSED')
+       GROUP BY a.id
+       ORDER BY a.deadline ASC`,
+      [request.user.id],
+    );
+
+    const risks = [];
+    const now = Date.now();
+    for (const app of applications) {
+      const daysLeft = Math.ceil(
+        (new Date(app.deadline).getTime() - now) / 86400000,
+      );
+      const total = Number(app.checklistTotal || 0);
+      const done = Number(app.checklistDone || 0);
+      const pending = total - done;
+
+      let riskLevel;
+      if (daysLeft < 0) riskLevel = "PAST_DUE";
+      else if (daysLeft <= 3) riskLevel = "CRITICAL";
+      else if (daysLeft <= 7) riskLevel = "HIGH";
+      else if (daysLeft <= 14) riskLevel = "MODERATE";
+      else riskLevel = "LOW";
+
+      // Only include HIGH/CRITICAL/PAST_DUE, or MODERATE with pending tasks
+      if (riskLevel === "LOW" && pending === 0) continue;
+
+      risks.push({
+        applicationId: app.id,
+        applicationName: app.name,
+        deadline: app.deadline,
+        daysRemaining: daysLeft,
+        riskLevel,
+        status: app.status,
+        pendingTasks: pending,
+        totalTasks: total,
+        message: daysLeft < 0
+          ? `Deadline passed ${Math.abs(daysLeft)} day(s) ago with ${pending} unfinished task(s)`
+          : daysLeft <= 3
+            ? `Only ${daysLeft} day(s) left and ${pending} task(s) pending`
+            : `${daysLeft} day(s) until deadline, ${pending} task(s) remaining`,
+      });
+    }
+
+    response.json({
+      success: true,
+      data: {
+        risks,
+        summary: {
+          total: risks.length,
+          critical: risks.filter((r) => r.riskLevel === "CRITICAL" || r.riskLevel === "PAST_DUE").length,
+          high: risks.filter((r) => r.riskLevel === "HIGH").length,
+          moderate: risks.filter((r) => r.riskLevel === "MODERATE").length,
+        },
+      },
+    });
+  } catch (error) {
+    next(error);
+  }
+});
+
+// ---- Smart-checklist fallback route (must be BEFORE /:id routes) ----
+router.post("/smart-checklist/generate", async (request, response, next) => {
+  try {
+    const pool = getPool();
+    let applicationId = request.body?.application_id
+      ? Number(request.body.application_id)
+      : null;
+    const documentId = request.body?.document_id
+      ? Number(request.body.document_id)
+      : null;
+
+    if (!applicationId) {
+      const [apps] = await pool.execute(
+        "SELECT id FROM applications WHERE user_id = ? ORDER BY created_at DESC LIMIT 1",
+        [request.user.id],
+      );
+      if (apps.length > 0) {
+        applicationId = apps[0].id;
+      } else {
+        const [createResult] = await pool.execute(
+          "INSERT INTO applications (user_id, name, status) VALUES (?, 'Scholarship Application', 'DRAFT')",
+          [request.user.id],
+        );
+        applicationId = createResult.insertId;
+      }
+    }
+
+    const result = await generateSmartChecklistForApplication(
+      request.user.id,
+      applicationId,
+      documentId,
+    );
+    response.status(201).json({
+      success: true,
+      message: `Generated ${result.generatedCount} document checklist items`,
+      data: result,
+    });
+  } catch (error) {
+    next(error);
+  }
+});
 
 router.get("/", async (request, response, next) => {
   try {
@@ -151,6 +285,7 @@ router.patch("/:id", async (request, response, next) => {
 
     const name = payload.name ?? application.name;
     const status = payload.status ?? application.status;
+    const notes = payload.notes !== undefined ? payload.notes : application.notes;
     const deadline =
       payload.deadline === undefined
         ? application.deadline
@@ -158,13 +293,276 @@ router.patch("/:id", async (request, response, next) => {
 
     await getPool().execute(
       `UPDATE applications
-       SET name = ?, deadline = ?, status = ?
+       SET name = ?, deadline = ?, status = ?, notes = ?
        WHERE id = ? AND user_id = ?`,
-      [name, deadline, status, application.id, request.user.id],
+      [name, deadline, status, notes, application.id, request.user.id],
     );
 
     const updated = await getOwnedApplication(request.user.id, application.id);
     response.json({ success: true, data: { application: updated } });
+  } catch (error) {
+    next(error);
+  }
+});
+
+router.delete("/:id", async (request, response, next) => {
+  try {
+    const application = await getOwnedApplication(
+      request.user.id,
+      request.params.id,
+    );
+    if (!application) {
+      return response.status(404).json({
+        success: false,
+        message: "Application not found",
+        errorCode: "APPLICATION_NOT_FOUND",
+      });
+    }
+
+    await getPool().execute(
+      "DELETE FROM applications WHERE id = ? AND user_id = ?",
+      [application.id, request.user.id],
+    );
+
+    void logAudit({
+      userId: request.user.id,
+      action: "APPLICATION_DELETE",
+      resourceType: "application",
+      resourceId: application.id,
+      request,
+      metadata: { name: application.name },
+    });
+
+    response.json({ success: true, message: "Application deleted" });
+  } catch (error) {
+    next(error);
+  }
+});
+
+router.get("/:id/documents", async (request, response, next) => {
+  try {
+    const application = await getOwnedApplication(request.user.id, request.params.id);
+    if (!application) {
+      return response.status(404).json({
+        success: false,
+        message: "Application not found",
+        errorCode: "APPLICATION_NOT_FOUND",
+      });
+    }
+
+    const [linked] = await getPool().execute(
+      `SELECT ad.document_role AS documentRole, d.id, d.original_name AS originalName,
+              d.document_type AS documentType, d.status
+       FROM application_documents ad
+       JOIN documents d ON d.id = ad.document_id
+       WHERE ad.application_id = ? AND d.user_id = ?
+       ORDER BY ad.created_at DESC`,
+      [application.id, request.user.id],
+    );
+
+    response.json({ success: true, data: { documents: linked } });
+  } catch (error) {
+    next(error);
+  }
+});
+
+router.post("/:id/source-document", async (request, response, next) => {
+  try {
+    const payload = sourceDocumentSchema.parse(request.body);
+    const application = await getOwnedApplication(request.user.id, request.params.id);
+    if (!application) {
+      return response.status(404).json({
+        success: false,
+        message: "Application not found",
+        errorCode: "APPLICATION_NOT_FOUND",
+      });
+    }
+
+    const [documents] = await getPool().execute(
+      "SELECT id FROM documents WHERE id = ? AND user_id = ? AND status = 'COMPLETED' LIMIT 1",
+      [payload.document_id, request.user.id],
+    );
+    if (!documents[0]) {
+      return response.status(404).json({
+        success: false,
+        message: "Completed source document not found",
+        errorCode: "DOCUMENT_NOT_FOUND",
+      });
+    }
+
+    await getPool().execute(
+      `INSERT INTO application_documents (application_id, document_id, document_role)
+       VALUES (?, ?, 'SOURCE_NOTICE')
+       ON DUPLICATE KEY UPDATE document_role = VALUES(document_role)`,
+      [application.id, payload.document_id],
+    );
+    response.status(201).json({ success: true });
+  } catch (error) {
+    next(error);
+  }
+});
+
+router.post("/:id/analyze-gaps", async (request, response, next) => {
+  try {
+    const application = await getOwnedApplication(request.user.id, request.params.id);
+    if (!application) {
+      return response.status(404).json({
+        success: false,
+        message: "Application not found",
+        errorCode: "APPLICATION_NOT_FOUND",
+      });
+    }
+
+    const [sourceDocuments] = await getPool().execute(
+      `SELECT d.id, d.original_name AS originalName
+       FROM application_documents ad
+       JOIN documents d ON d.id = ad.document_id
+       WHERE ad.application_id = ? AND ad.document_role = 'SOURCE_NOTICE'
+         AND d.user_id = ? AND d.status = 'COMPLETED'`,
+      [application.id, request.user.id],
+    );
+    if (sourceDocuments.length === 0) {
+      return response.status(400).json({
+        success: false,
+        message: "Select a completed source notice before analyzing document gaps",
+        errorCode: "SOURCE_DOCUMENT_REQUIRED",
+      });
+    }
+
+    const sourceIds = sourceDocuments.map((document) => document.id);
+    const [requirements] = await getPool().execute(
+      `SELECT er.id, er.requirement_type, er.description, er.page_number,
+              er.source_text
+       FROM extracted_requirements er
+       JOIN documents d ON d.id = er.document_id
+       WHERE er.document_id IN (${sourceIds.map(() => "?").join(",")})
+         AND d.user_id = ? AND er.review_status != 'REJECTED'
+         AND er.requirement_type = 'document_required'
+       ORDER BY er.id`,
+      [...sourceIds, request.user.id],
+    );
+
+    const [supportingDocuments] = await getPool().execute(
+      `SELECT d.id, d.document_type AS documentType, d.original_name AS originalName,
+              d.expiry_date AS expiryDate, d.verification_status AS verificationStatus
+       FROM application_documents ad
+       JOIN documents d ON d.id = ad.document_id
+       WHERE ad.application_id = ? AND ad.document_role = 'SUPPORTING'
+         AND d.user_id = ? AND d.status = 'COMPLETED'`,
+      [application.id, request.user.id],
+    );
+
+    await getPool().execute(
+      "DELETE FROM application_requirements WHERE application_id = ?",
+      [application.id],
+    );
+
+    for (const requirement of requirements) {
+      const match = supportingDocuments.find((document) =>
+        documentMatchesRequirement(document.documentType, requirement.description),
+      );
+      const expired = match?.expiryDate && new Date(match.expiryDate) < new Date();
+      const status = match
+        ? expired
+          ? "EXPIRED"
+          : "AVAILABLE"
+        : "MISSING";
+      await getPool().execute(
+        `INSERT INTO application_requirements
+         (application_id, extracted_requirement_id, title, requirement_type,
+          status, matched_document_id, source_page, source_text)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+        [
+          application.id,
+          requirement.id,
+          requirement.description,
+          requirement.requirement_type,
+          status,
+          match?.id || null,
+          requirement.page_number,
+          requirement.source_text,
+        ],
+      );
+    }
+
+    const [gaps] = await getPool().execute(
+      `SELECT ar.*, d.original_name AS matchedDocumentName
+       FROM application_requirements ar
+       LEFT JOIN documents d ON d.id = ar.matched_document_id
+       WHERE ar.application_id = ?
+       ORDER BY FIELD(ar.status, 'MISSING', 'EXPIRED', 'NEEDS_REVIEW', 'AVAILABLE'), ar.id`,
+      [application.id],
+    );
+    response.json({
+      success: true,
+      data: {
+        gaps,
+        summary: {
+          total: gaps.length,
+          missing: gaps.filter((gap) => gap.status === "MISSING").length,
+          expired: gaps.filter((gap) => gap.status === "EXPIRED").length,
+          available: gaps.filter((gap) => gap.status === "AVAILABLE").length,
+        },
+      },
+    });
+  } catch (error) {
+    next(error);
+  }
+});
+
+router.get("/:id/gaps", async (request, response, next) => {
+  try {
+    const application = await getOwnedApplication(request.user.id, request.params.id);
+    if (!application) {
+      return response.status(404).json({
+        success: false,
+        message: "Application not found",
+        errorCode: "APPLICATION_NOT_FOUND",
+      });
+    }
+    const [gaps] = await getPool().execute(
+      `SELECT ar.*, d.original_name AS matchedDocumentName
+       FROM application_requirements ar
+       LEFT JOIN documents d ON d.id = ar.matched_document_id
+       WHERE ar.application_id = ?
+       ORDER BY FIELD(ar.status, 'MISSING', 'EXPIRED', 'NEEDS_REVIEW', 'AVAILABLE'), ar.id`,
+      [application.id],
+    );
+    response.json({ success: true, data: { gaps } });
+  } catch (error) {
+    next(error);
+  }
+});
+
+router.post("/:id/supporting-document", async (request, response, next) => {
+  try {
+    const payload = sourceDocumentSchema.parse(request.body);
+    const application = await getOwnedApplication(request.user.id, request.params.id);
+    if (!application) {
+      return response.status(404).json({
+        success: false,
+        message: "Application not found",
+        errorCode: "APPLICATION_NOT_FOUND",
+      });
+    }
+    const [documents] = await getPool().execute(
+      "SELECT id FROM documents WHERE id = ? AND user_id = ? AND status = 'COMPLETED' LIMIT 1",
+      [payload.document_id, request.user.id],
+    );
+    if (!documents[0]) {
+      return response.status(404).json({
+        success: false,
+        message: "Completed supporting document not found",
+        errorCode: "DOCUMENT_NOT_FOUND",
+      });
+    }
+    await getPool().execute(
+      `INSERT INTO application_documents (application_id, document_id, document_role)
+       VALUES (?, ?, 'SUPPORTING')
+       ON DUPLICATE KEY UPDATE document_role = VALUES(document_role)`,
+      [application.id, payload.document_id],
+    );
+    response.status(201).json({ success: true });
   } catch (error) {
     next(error);
   }
@@ -545,41 +943,126 @@ router.post("/:id/generate-checklist", async (request, response, next) => {
   }
 });
 
-router.post("/smart-checklist/generate", async (request, response, next) => {
+// ---- Application Readiness Score ----
+router.get("/:id/readiness", async (request, response, next) => {
   try {
     const pool = getPool();
-    let applicationId = request.body?.application_id
-      ? Number(request.body.application_id)
-      : null;
-    const documentId = request.body?.document_id
-      ? Number(request.body.document_id)
-      : null;
-
-    if (!applicationId) {
-      const [apps] = await pool.execute(
-        "SELECT id FROM applications WHERE user_id = ? ORDER BY created_at DESC LIMIT 1",
-        [request.user.id],
-      );
-      if (apps.length > 0) {
-        applicationId = apps[0].id;
-      } else {
-        const [createResult] = await pool.execute(
-          "INSERT INTO applications (user_id, name, status) VALUES (?, 'Scholarship Application', 'DRAFT')",
-          [request.user.id],
-        );
-        applicationId = createResult.insertId;
-      }
+    const application = await getOwnedApplication(request.user.id, request.params.id);
+    if (!application) {
+      return response.status(404).json({
+        success: false,
+        message: "Application not found",
+        errorCode: "APPLICATION_NOT_FOUND",
+      });
     }
 
-    const result = await generateSmartChecklistForApplication(
-      request.user.id,
-      applicationId,
-      documentId,
+    // 1. Checklist completion (weight: 40%)
+    const [checklistRows] = await pool.execute(
+      `SELECT COUNT(*) AS total,
+              SUM(CASE WHEN completed = 1 THEN 1 ELSE 0 END) AS done
+       FROM checklist_items WHERE application_id = ?`,
+      [application.id],
     );
-    response.status(201).json({
+    const checklistTotal = Number(checklistRows[0].total || 0);
+    const checklistDone = Number(checklistRows[0].done || 0);
+    const checklistScore = checklistTotal > 0
+      ? (checklistDone / checklistTotal) * 100
+      : 0;
+
+    // 2. Gap analysis (weight: 35%)
+    const [gapRows] = await pool.execute(
+      `SELECT status, COUNT(*) AS cnt
+       FROM application_requirements
+       WHERE application_id = ?
+       GROUP BY status`,
+      [application.id],
+    );
+    const gapCounts = { total: 0, available: 0, missing: 0, expired: 0 };
+    for (const row of gapRows) {
+      gapCounts.total += Number(row.cnt);
+      if (row.status === "AVAILABLE") gapCounts.available += Number(row.cnt);
+      else if (row.status === "MISSING") gapCounts.missing += Number(row.cnt);
+      else if (row.status === "EXPIRED") gapCounts.expired += Number(row.cnt);
+    }
+    const gapScore = gapCounts.total > 0
+      ? (gapCounts.available / gapCounts.total) * 100
+      : 0;
+
+    // 3. Eligibility (weight: 25%)
+    const [eligRows] = await pool.execute(
+      `SELECT overall_status FROM eligibility_results
+       WHERE application_id = ? AND user_id = ?
+       ORDER BY evaluated_at DESC LIMIT 1`,
+      [application.id, request.user.id],
+    );
+    let eligibilityScore = 0;
+    let eligibilityStatus = "NOT_EVALUATED";
+    if (eligRows[0]) {
+      eligibilityStatus = eligRows[0].overall_status;
+      if (eligibilityStatus === "LIKELY_ELIGIBLE") eligibilityScore = 100;
+      else if (eligibilityStatus === "NEEDS_REVIEW") eligibilityScore = 50;
+      else if (eligibilityStatus === "INCOMPLETE_DATA") eligibilityScore = 25;
+      else eligibilityScore = 0;
+    }
+
+    // 4. Deadline proximity factor
+    let deadlineFactor = null;
+    let deadlineUrgency = "NONE";
+    if (application.deadline) {
+      const daysLeft = Math.ceil(
+        (new Date(application.deadline).getTime() - Date.now()) / (86400000),
+      );
+      deadlineFactor = daysLeft;
+      if (daysLeft < 0) deadlineUrgency = "PAST_DUE";
+      else if (daysLeft <= 3) deadlineUrgency = "CRITICAL";
+      else if (daysLeft <= 7) deadlineUrgency = "HIGH";
+      else if (daysLeft <= 14) deadlineUrgency = "MODERATE";
+      else deadlineUrgency = "LOW";
+    }
+
+    const overallScore = Math.round(
+      checklistScore * 0.40 +
+      gapScore * 0.35 +
+      eligibilityScore * 0.25,
+    );
+
+    const breakdown = [
+      {
+        label: "Checklist completion",
+        weight: "40%",
+        score: Math.round(checklistScore),
+        detail: `${checklistDone} of ${checklistTotal} items completed`,
+      },
+      {
+        label: "Document readiness",
+        weight: "35%",
+        score: Math.round(gapScore),
+        detail: gapCounts.total > 0
+          ? `${gapCounts.available} available, ${gapCounts.missing} missing, ${gapCounts.expired} expired`
+          : "No gap analysis run yet",
+      },
+      {
+        label: "Eligibility status",
+        weight: "25%",
+        score: Math.round(eligibilityScore),
+        detail: eligibilityStatus.replace(/_/g, " "),
+      },
+    ];
+
+    response.json({
       success: true,
-      message: `Generated ${result.generatedCount} document checklist items`,
-      data: result,
+      data: {
+        applicationId: application.id,
+        overallScore,
+        status: overallScore >= 80 ? "READY" : overallScore >= 50 ? "PARTIAL" : "NOT_READY",
+        breakdown,
+        deadline: {
+          date: application.deadline,
+          daysRemaining: deadlineFactor,
+          urgency: deadlineUrgency,
+        },
+        disclaimer: "This readiness score is a FormSaathi estimate based on checklist, document gaps, and eligibility evaluation. It is not an official approval probability.",
+      },
     });
   } catch (error) {
     next(error);

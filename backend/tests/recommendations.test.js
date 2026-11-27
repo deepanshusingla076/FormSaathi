@@ -1,10 +1,3 @@
-/**
- * FormSaathi — AI Scholarship Recommendation Engine Tests
- * Copyright (c) 2024-2026 FormSaathi Technologies Pvt. Ltd.
- * All rights reserved.
- *
- * Run: node --test tests/recommendations.test.js
- */
 const assert = require("node:assert/strict");
 const test = require("node:test");
 const { evaluateScholarship, evaluateCriterion } = require("../src/routes/recommendations");

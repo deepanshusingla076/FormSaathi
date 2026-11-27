@@ -1,7 +1,5 @@
 """
 FormSaathi AI Services — Health Router
-Copyright (c) 2024-2026 FormSaathi Technologies Pvt. Ltd.
-All rights reserved.
 
 Service health and readiness checks.
 """
@@ -28,12 +26,18 @@ def _ocr_available() -> bool:
         return False
 
 
-def _spacy_available() -> bool:
+def _hindi_ocr_available() -> bool:
     try:
-        import spacy  # noqa: F811
-        spacy.load("en_core_web_sm")
+        return "hin" in pytesseract.get_languages()
+    except Exception:
+        return False
+
+
+def _opencv_available() -> bool:
+    try:
+        import cv2  # noqa: F401
         return True
-    except (ImportError, OSError, Exception):
+    except Exception:
         return False
 
 
@@ -44,5 +48,8 @@ def health():
         "version": "2.0.0",
         "status": "running",
         "ocr": "available" if _ocr_available() else "unavailable",
-        "nlp": "available" if _spacy_available() else "unavailable",
+        "hindi_ocr": "available" if _hindi_ocr_available() else "unavailable",
+        "opencv": "available" if _opencv_available() else "unavailable",
+        "nlp": "available",
+        "llm": "configured" if os.getenv("GEMINI_API_KEY") else "extractive_fallback",
     }

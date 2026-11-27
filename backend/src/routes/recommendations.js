@@ -1,12 +1,3 @@
-/**
- * FormSaathi — AI Scholarship Recommendation Engine Route
- * Copyright (c) 2024-2026 FormSaathi Technologies Pvt. Ltd.
- * All rights reserved.
- *
- * Deterministic recommendation and eligibility evaluation engine.
- * Computes explainable match scores (0-100), transparent eligibility statuses,
- * reasons for matching, failed conditions, missing info, and verified portal links.
- */
 const express = require("express");
 const { z } = require("zod");
 const { getPool } = require("../config/db");

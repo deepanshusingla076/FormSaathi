@@ -1,8 +1,3 @@
-/**
- * FormSaathi — Intelligent Document & Application Preparation Platform
- * Copyright (c) 2024-2026 FormSaathi Technologies Pvt. Ltd.
- * All rights reserved.
- */
 const mysql = require("mysql2/promise");
 
 let pool;

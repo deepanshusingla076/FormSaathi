@@ -1,7 +1,3 @@
-/*
- * FormSaathi — Eligibility Status Badge
- * Copyright (c) 2024-2026 FormSaathi Technologies Pvt. Ltd.
- */
 import { cn } from "@/lib/cn";
 import type { EligibilityStatus } from "@/lib/types";
 

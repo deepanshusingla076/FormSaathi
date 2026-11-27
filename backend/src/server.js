@@ -1,8 +1,3 @@
-/**
- * FormSaathi — Intelligent Document & Application Preparation Platform
- * Copyright (c) 2024-2026 FormSaathi Technologies Pvt. Ltd.
- * All rights reserved.
- */
 const cors = require("cors");
 const cookieParser = require("cookie-parser");
 const dotenv = require("dotenv");
@@ -10,6 +5,7 @@ const rateLimit = require("express-rate-limit");
 const express = require("express");
 const helmet = require("helmet");
 const morgan = require("morgan");
+const { ensureMigrations } = require("./config/migrate");
 
 dotenv.config();
 
@@ -51,6 +47,8 @@ app.use("/api/documents", require("./routes/documents"));
 app.use("/api/applications", require("./routes/applications"));
 app.use("/api/eligibility", require("./routes/eligibility"));
 app.use("/api/recommendations", require("./routes/recommendations"));
+app.use("/api/terminology", require("./routes/terminology"));
+app.use("/api/notifications", require("./routes/notifications"));
 
 app.use((_request, response) => {
   response.status(404).json({
@@ -85,6 +83,15 @@ app.use((error, _request, response, _next) => {
   });
 });
 
-app.listen(port, () => {
-  console.log(`FormSaathi backend running on http://localhost:${port}`);
-});
+ensureMigrations()
+  .then(() => {
+    console.log("FormSaathi database schema verified.");
+  })
+  .catch((err) => {
+    console.error("Database migration warning:", err.message);
+  })
+  .finally(() => {
+    app.listen(port, () => {
+      console.log(`FormSaathi backend running on http://localhost:${port}`);
+    });
+  });

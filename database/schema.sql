@@ -3,7 +3,7 @@
 -- All rights reserved.
 -- 
 -- For older databases, apply only migrations whose changes are missing.
--- A new database needs migrations 003 and 004 after this schema.
+-- A new database needs migrations 003, 004, and 005 after this schema.
 --
 -- applicant_profiles (migration 003) links 1-to-1 with users(id)
 -- and stores user eligibility attributes for scheme evaluation.

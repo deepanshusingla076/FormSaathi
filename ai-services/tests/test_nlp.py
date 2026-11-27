@@ -1,6 +1,5 @@
 """
 FormSaathi AI Services — NLP Requirement Extraction Tests
-Copyright (c) 2024-2026 FormSaathi Technologies Pvt. Ltd.
 """
 import pytest
 from fastapi.testclient import TestClient
@@ -140,3 +139,47 @@ def test_empty_text_returns_no_requirements():
     data = response.json()
     assert data["requirementCount"] == 0
     assert data["requirements"] == []
+
+
+def test_hindi_requirements_and_opening_date_and_exception():
+    hindi_text = """
+    आवेदन प्रारंभ तिथि: 01/08/2026
+    अंतिम तिथि: 30/09/2026
+    वार्षिक आय 2.5 लाख से अधिक नहीं होनी चाहिए।
+    न्यूनतम 60% अंक आवश्यक हैं।
+    अनुसूचित जाति और अन्य पिछड़ा वर्ग के छात्र पात्र हैं।
+    आवश्यक दस्तावेज़: आधार कार्ड, आय प्रमाण पत्र, जाति प्रमाण पत्र।
+    SC/ST candidates are given 5 years age relaxation.
+    """
+    response = client.post(
+        "/nlp/extract-requirements",
+        json={"text": hindi_text, "source_page": 1},
+    )
+    assert response.status_code == 200
+    types = {r["requirement_type"] for r in response.json()["requirements"]}
+    assert "opening_date" in types
+    assert "deadline" in types
+    assert "income_limit" in types
+    assert "percentage_threshold" in types
+    assert "caste_category" in types
+    assert "document_required" in types
+    assert "exception_or_relaxation" in types
+
+
+def test_explain_endpoint_grounded_fallback():
+    response = client.post(
+        "/nlp/explain",
+        json={
+            "document_name": "NSP Notice 2026",
+            "pages": [
+                {"page": 1, "text": SAMPLE_SCHOLARSHIP_TEXT},
+            ],
+            "question": "What is the income limit?",
+        },
+    )
+    assert response.status_code == 200
+    data = response.json()
+    assert "plain_summary" in data
+    assert len(data["eligibility_overview"]) >= 1
+    assert data["answer"] is not None
+    assert "[Page 1]" in data["answer"]

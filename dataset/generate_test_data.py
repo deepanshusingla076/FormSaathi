@@ -193,6 +193,21 @@ SKILL_PAGES = [
 ]
 
 
+def create_scanned_image(filepath: str, lines: list[str], title: str):
+    doc = fitz.open()
+    page = doc.new_page(width=595, height=420)
+    page.draw_rect(fitz.Rect(20, 20, 575, 400), color=(0.2, 0.2, 0.2), width=1.5)
+    page.insert_text((35, 50), title, fontsize=13, color=(0.12, 0.30, 0.23))
+    y = 85
+    for line in lines:
+        page.insert_text((35, y), line, fontsize=11, color=(0.1, 0.1, 0.1))
+        y += 24
+    pix = page.get_pixmap(dpi=150)
+    pix.save(filepath)
+    doc.close()
+    print(f"  Created image: {os.path.basename(filepath)}")
+
+
 print("FormSaathi Test Dataset Generator")
 print("=" * 50)
 print()
@@ -209,6 +224,33 @@ create_pdf(os.path.join(PDF_TEXT_DIR, "pmay_urban_2026_synthetic.pdf"),
 create_pdf(os.path.join(PDF_TEXT_DIR, "pmkvy_skill_2026_synthetic.pdf"),
            SKILL_PAGES, "PMKVY Skill Development 2026")
 
+create_scanned_image(
+    os.path.join(SCANNED_DIR, "synthetic_income_certificate.png"),
+    [
+        "OFFICE OF THE TEHSILDAR (SYNTHETIC SAMPLE)",
+        "Certificate No: SYN-INC-2026-0042",
+        "Applicant Name: Aarav Kumar Sharma",
+        "Date of Birth: 15/06/2004",
+        "Annual Family Income: Rs. 2,40,000",
+        "Valid Until: 31/03/2027",
+    ],
+    "INCOME CERTIFICATE — SYNTHETIC TEST SAMPLE",
+)
+
+create_scanned_image(
+    os.path.join(SCANNED_DIR, "synthetic_bonafide_certificate.png"),
+    [
+        "NATIONAL INSTITUTE OF TECHNOLOGY (SYNTHETIC SAMPLE)",
+        "Reference: SYN-BON-2026-118",
+        "Student Name: Aarav Kumar Sharma",
+        "Date of Birth: 15/06/2004",
+        "Course: B.Tech Computer Science (3rd Year)",
+        "Academic Session: 2026-27",
+    ],
+    "BONAFIDE STUDENT CERTIFICATE — SYNTHETIC TEST SAMPLE",
+)
+
 print()
 print(f"All synthetic PDFs created in: {PDF_TEXT_DIR}")
+print(f"All synthetic images created in: {SCANNED_DIR}")
 print("These are SYNTHETIC documents — not real government forms.")

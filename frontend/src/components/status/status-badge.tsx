@@ -18,13 +18,16 @@ export function ApplicationStatusBadge({
 }: {
   status: ApplicationStatus | string;
 }) {
-  const tone =
-    status === "SUBMITTED"
-      ? "forest"
-      : status === "CLOSED"
-        ? "neutral"
-        : status === "IN_PROGRESS"
-          ? "terracotta"
-          : "warning";
-  return <Badge tone={tone}>{status.replace("_", " ").toLowerCase()}</Badge>;
+  const toneMap: Record<string, "forest" | "danger" | "warning" | "neutral" | "terracotta"> = {
+    NOT_STARTED: "neutral",
+    DRAFT: "warning",
+    IN_PROGRESS: "terracotta",
+    DOCUMENTS_PENDING: "warning",
+    READY_TO_APPLY: "forest",
+    SUBMITTED: "forest",
+    COMPLETED: "forest",
+    CLOSED: "neutral",
+  };
+  const tone = toneMap[status] || "neutral";
+  return <Badge tone={tone}>{status.replace(/_/g, " ").toLowerCase()}</Badge>;
 }

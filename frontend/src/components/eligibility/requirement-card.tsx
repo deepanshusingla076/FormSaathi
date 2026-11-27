@@ -1,7 +1,3 @@
-/*
- * FormSaathi — Requirement Card Component
- * Copyright (c) 2024-2026 FormSaathi Technologies Pvt. Ltd.
- */
 "use client";
 
 import { CheckCircle2, XCircle, AlertCircle, HelpCircle } from "lucide-react";

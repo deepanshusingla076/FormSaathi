@@ -1,6 +1,5 @@
 """
 FormSaathi AI Services — Eligibility Evaluation Tests
-Copyright (c) 2024-2026 FormSaathi Technologies Pvt. Ltd.
 """
 import pytest
 from fastapi.testclient import TestClient

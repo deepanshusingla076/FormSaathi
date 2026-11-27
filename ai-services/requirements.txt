@@ -5,6 +5,8 @@ pymupdf
 python-multipart
 pillow
 pytesseract
+opencv-python-headless
+python-dotenv
 numpy
 pytest
 httpx

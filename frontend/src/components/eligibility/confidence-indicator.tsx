@@ -1,7 +1,3 @@
-/*
- * FormSaathi — Confidence Indicator
- * Copyright (c) 2024-2026 FormSaathi Technologies Pvt. Ltd.
- */
 import { cn } from "@/lib/cn";
 
 export function ConfidenceIndicator({ value }: { value: number }) {

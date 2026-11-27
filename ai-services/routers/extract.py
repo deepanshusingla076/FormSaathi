@@ -1,7 +1,5 @@
 """
 FormSaathi AI Services — PDF Extraction Router
-Copyright (c) 2024-2026 FormSaathi Technologies Pvt. Ltd.
-All rights reserved.
 
 Page-level text extraction from PDF documents. Uses PyMuPDF for
 selectable-text pages and Tesseract OCR (Hindi + English) for
@@ -11,6 +9,12 @@ confidence value when OCR was used.
 import os
 import re
 from io import BytesIO
+
+import numpy as np
+try:
+    import cv2
+except ImportError:
+    cv2 = None
 
 try:
     import pymupdf as fitz
@@ -41,13 +45,70 @@ def _hindi_lang_available() -> bool:
         return False
 
 
-def _ocr_page(page: fitz.Page) -> tuple[str, float | None]:
-    """Run OCR on a single page image. Supports Hindi + English."""
-    pixmap = page.get_pixmap(dpi=OCR_DPI, alpha=False)
-    image = Image.open(BytesIO(pixmap.tobytes("png")))
+def _preprocess_image_for_ocr(image: Image.Image) -> tuple[Image.Image, bool]:
+    """
+    Apply OpenCV preprocessing to improve OCR accuracy on scanned or photographed
+    documents: grayscale conversion, upscaling small images, mild denoising,
+    subtle deskewing, and adaptive thresholding on low-contrast scans.
+    """
+    if image.mode not in ("RGB", "L"):
+        image = image.convert("RGB")
+    if cv2 is None:
+        return image, False
+
+    arr = np.array(image)
+    gray = cv2.cvtColor(arr, cv2.COLOR_RGB2GRAY) if arr.ndim == 3 else arr
+
+    # Upscale small images so Tesseract has sufficient character height
+    h, w = gray.shape[:2]
+    if w < 1200 and w > 0:
+        scale = min(2.5, 1400.0 / w)
+        gray = cv2.resize(
+            gray, (int(w * scale), int(h * scale)), interpolation=cv2.INTER_CUBIC
+        )
+
+    # Mild denoising without blurring text edges
+    denoised = cv2.fastNlMeansDenoising(gray, None, h=8, templateWindowSize=7, searchWindowSize=21)
+
+    # Subtle deskew if text block is tilted between 0.5 and 15 degrees
+    try:
+        thresh_inv = cv2.threshold(denoised, 0, 255, cv2.THRESH_BINARY_INV + cv2.THRESH_OTSU)[1]
+        coords = np.column_stack(np.where(thresh_inv > 0))
+        if len(coords) > 100:
+            angle = cv2.minAreaRect(coords)[-1]
+            if angle < -45:
+                angle = -(90 + angle)
+            else:
+                angle = -angle
+            if 0.5 < abs(angle) < 15.0:
+                (ch, cw) = denoised.shape[:2]
+                center = (cw // 2, ch // 2)
+                matrix = cv2.getRotationMatrix2D(center, angle, 1.0)
+                denoised = cv2.warpAffine(
+                    denoised, matrix, (cw, ch),
+                    flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE
+                )
+    except Exception:
+        pass
+
+    # If image has uneven lighting / low contrast, apply adaptive thresholding
+    stddev = float(np.std(denoised))
+    if stddev < 55.0:
+        processed = cv2.adaptiveThreshold(
+            denoised, 255, cv2.ADAPTIVE_THRESH_GAUSSIAN_C, cv2.THRESH_BINARY, 31, 11
+        )
+    else:
+        processed = denoised
+
+    return Image.fromarray(processed), True
+
+
+def _ocr_image(image: Image.Image) -> tuple[str, float | None]:
+    """Run OCR on a PIL Image with OpenCV preprocessing. Supports Hindi + English."""
+    processed_image, _ = _preprocess_image_for_ocr(image)
     lang = "hin+eng" if _hindi_lang_available() else "eng"
     data = pytesseract.image_to_data(
-        image, lang=lang, output_type=pytesseract.Output.DICT, config="--psm 6"
+        processed_image, lang=lang, output_type=pytesseract.Output.DICT, config="--psm 6"
     )
     words, confidences = [], []
     for text, confidence in zip(data["text"], data["conf"]):
@@ -65,6 +126,13 @@ def _ocr_page(page: fitz.Page) -> tuple[str, float | None]:
         round(sum(confidences) / len(confidences) / 100, 3) if confidences else None
     )
     return " ".join(words), avg_confidence
+
+
+def _ocr_page(page: fitz.Page) -> tuple[str, float | None]:
+    """Run OCR on a single page image. Supports Hindi + English."""
+    pixmap = page.get_pixmap(dpi=OCR_DPI, alpha=False)
+    image = Image.open(BytesIO(pixmap.tobytes("png")))
+    return _ocr_image(image)
 
 
 def _extract_basic_fields(text: str) -> dict:
@@ -95,17 +163,59 @@ def _extract_basic_fields(text: str) -> dict:
     }
 
 
+SUPPORTED_IMAGE_EXTENSIONS = (".jpg", ".jpeg", ".png")
+
+
 @router.post("/text")
 async def extract_text(file: UploadFile = File(...)) -> dict:
     """
-    Extract text from a PDF file page by page, with OCR fallback
-    for scanned pages. Supports Hindi and English text.
+    Extract text from a PDF or image file (JPG, JPEG, PNG), with OCR fallback
+    for scanned PDF pages and direct OCR for images. Supports Hindi and English text.
     """
     filename = file.filename or ""
-    if not filename.lower().endswith(".pdf"):
-        raise HTTPException(status_code=400, detail="Only PDF files are supported.")
+    lower_name = filename.lower()
+    is_pdf = lower_name.endswith(".pdf")
+    is_image = lower_name.endswith(SUPPORTED_IMAGE_EXTENSIONS)
+
+    if not is_pdf and not is_image:
+        raise HTTPException(
+            status_code=400,
+            detail="Only PDF, JPG, JPEG, and PNG files are supported.",
+        )
 
     contents = await file.read()
+
+    if is_image:
+        try:
+            image = Image.open(BytesIO(contents))
+            image.verify()
+            image = Image.open(BytesIO(contents))
+        except Exception as error:
+            raise HTTPException(
+                status_code=400, detail="The file is not a readable image."
+            ) from error
+
+        try:
+            text, confidence = _ocr_image(image)
+            extraction_method = "OCR"
+        except pytesseract.TesseractNotFoundError:
+            text = "[Image document — OCR unavailable: Tesseract OCR is not installed]"
+            extraction_method = "OCR"
+            confidence = None
+
+        pages = [{
+            "page": 1,
+            "text": text,
+            "extractionMethod": extraction_method,
+            "confidence": confidence,
+        }]
+        return {
+            "filename": filename,
+            "pageCount": 1,
+            "pages": pages,
+            "fields": _extract_basic_fields(text),
+        }
+
     try:
         document = fitz.open(stream=contents, filetype="pdf")
     except Exception as error:

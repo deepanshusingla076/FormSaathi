@@ -1,108 +1,64 @@
 # FormSaathi
 
-## Intelligent Document and Application Assistant
+**Intelligent Document & Application Assistant**
 
-FormSaathi is a public, general-purpose platform for understanding complex
-forms, official notices, application instructions, and supporting documents.
-It helps people turn lengthy or difficult documents into clear actions:
+FormSaathi helps applicants decode complex government notices, scholarship circulars, and official forms into clear, source-backed actions. Upload a PDF or scanned image, extract bilingual (English + Hindi) eligibility rules and document requirements, check your profile and missing documents, and track deadlines — with every AI answer grounded in `[Page N]` citations from your uploaded file.
 
-- understand what a form or notice is asking for;
-- identify eligibility rules and required supporting documents;
-- build a personalised application checklist;
-- find missing, expired, or potentially incomplete documents;
-- extract important dates and application deadlines;
-- track application progress and follow-up work; and
-- see the original page evidence behind an extracted answer.
+> **Disclaimer:** FormSaathi is an application-preparation and decision-support workspace. It does not submit applications on your behalf, and extracted summaries or readiness scores are not official eligibility guarantees. Always verify requirements and deadlines on the official portal named in the notice.
 
-The platform is designed for **any official application**, including
-government services, benefits, permits, licences, employment programmes,
-housing, healthcare, insurance, education, scholarships, admissions, and
-other public or private forms. It is not limited to students or academic
-applications.
+---
 
-> **Development status:** FormSaathi is an MVP. Its extracted explanations,
-> document gaps, reminders, and eligibility results are decision-support
-assistance, not legal advice or proof of identity, entitlement, or
-eligibility. Always verify requirements and deadlines against the current
-official source.
+## Core Capabilities
 
-## Product vision
+| Area | What FormSaathi Does |
+| --- | --- |
+| **Document Vault & OCR** | Private upload for `PDF`, `JPG`, `JPEG`, and `PNG` (max 10 MB) with magic-byte validation, SHA-256 duplicate detection, PyMuPDF text extraction, OpenCV preprocessing, and Tesseract OCR fallback with confidence scoring. |
+| **Bilingual NLP Extraction** | Extracts income limits, minimum marks/CGPA, caste/category rules, domicile, age limits, opening/closing dates, required documents, and relaxations in **English** and **Hindi (Devanagari)**. |
+| **Grounded AI Explainer & Q&A** | Plain-language notice explanations and document Q&A (`POST /api/documents/:id/explain`) powered by Google Gemini (`GEMINI_API_KEY`) with deterministic extractive fallback and `[Page N]` citations. |
+| **Document Gap Detection** | Links official source notices to supporting documents (`AVAILABLE`, `EXPIRED`, `MISSING`), checks cross-document consistency, and diffs two notices for added/removed/changed rules. |
+| **Eligibility & Scholarships** | Rule-based applicant profile matching against extracted requirements and scholarship recommendations with `.ics` calendar export. |
+| **Checklists, Readiness & Deadlines** | 8-stage application tracking, personalized smart checklists, weighted Readiness Score, risk-scored Deadline Monitor (`CRITICAL` / `HIGH` / `MODERATE`), and in-app notifications. |
+| **Bilingual Glossary** | 100+ government and form terms explained in English and Hindi (`/help`). |
 
-FormSaathi combines document intelligence and application organisation in one
-workflow:
-
-1. **Upload** an official PDF, notice, form, or supporting document.
-2. **Understand** the document through text extraction, OCR, and structured
-   summaries.
-3. **Extract** eligibility criteria, required documents, instructions, dates,
-   and other actionable requirements.
-4. **Compare** the requirements with the user's available documents and
-   profile.
-5. **Act** on a checklist of missing items, follow-ups, and deadlines.
-6. **Verify** each important result against the relevant source page.
-
-## Feature status
-
-### Available in the current MVP
-
-- Account registration, login, and protected sessions
-- Private PDF upload and user-owned document storage
-- Page-level selectable-text extraction
-- OCR fallback for scanned PDF pages
-- OCR method and confidence metadata
-- Detection of dates, phone numbers, and email addresses
-- Structured requirement extraction with review status
-- Applicant profile and rule-based eligibility evaluation where applicable
-- Application and checklist management
-- Source-page evidence for extracted requirements
-- Hindi/English OCR support when the corresponding Tesseract language data
-  is installed
-
-### Planned platform capabilities
-
-The following capabilities are part of the product direction described in the
-project brief and require further implementation:
-
-- PDF and image upload support
-- Plain-language summaries of long official notices
-- Multilingual explanations and assisted translation
-- Document gap detection against an application checklist
-- Expiry and completeness checks for supporting documents
-- Automatic deadline extraction with reminders and notifications
-- Application progress timelines and status tracking
-- Evidence-linked answers across all extracted information
-- Reusable document vault and document-to-application matching
-- Production object storage, sharing controls, and notification delivery
+---
 
 ## Architecture
 
-The project has three local services:
+FormSaathi runs as three decoupled local services backed by MySQL:
 
-| Service | Technology | Default URL | Purpose |
+```mermaid
+flowchart LR
+  User["Browser (Next.js UI :3000)"] -->|HTTP-only JWT Cookie| API["Express API (:5000)"]
+  API -->|Parameterized SQL| DB[("MySQL 8 (:3306)")]
+  API -->|Private Files| Vault["backend/storage/"]
+  API -->|Multipart / JSON| AI["FastAPI AI Service (:8000)"]
+  AI -->|PyMuPDF + OpenCV + Tesseract| OCR["Text & OCR Engine"]
+  AI -->|Optional GEMINI_API_KEY| LLM["Gemini Grounded Explainer"]
+```
+
+| Service | Stack | Default URL | Responsibility |
 | --- | --- | --- | --- |
-| Frontend | Next.js, React, TypeScript | `http://localhost:3000` | Web application |
-| Backend | Express, Node.js, MySQL | `http://localhost:5000` | Authentication, documents, applications, and API |
-| AI service | FastAPI, Python, PyMuPDF, Tesseract | `http://localhost:8000` | PDF extraction, OCR, requirement detection, and evaluation |
+| **Frontend** | Next.js 16, React 19, TypeScript, Tailwind CSS v4 | `http://localhost:3000` | Landing page, auth, workspace UI, dark/light theme |
+| **Backend** | Node.js, Express, Zod, Multer, MySQL2 | `http://localhost:5000` | Auth, file vault, applications, gap detection, notifications |
+| **AI Services** | Python 3.11+, FastAPI, PyMuPDF, OpenCV, Tesseract, Gemini | `http://localhost:8000` | PDF/image extraction, EN/HI NLP, grounded Q&A, eligibility engine |
 
-Uploaded files are stored in the private `storage\` directory with generated
-filenames. The frontend never serves that directory directly.
+---
 
 ## Prerequisites
 
-- Windows PowerShell
-- Node.js 20 or newer
-- Python 3.11 or newer
-- MySQL 8 or newer
-- Tesseract OCR for scanned or image-only PDFs
+- **Windows PowerShell** (or compatible shell)
+- **Node.js 20+** and `npm`
+- **Python 3.11+**
+- **MySQL 8+**
+- **Tesseract OCR** (required for scanned PDFs and image uploads — install the Windows binary and add it to `PATH` or set `TESSERACT_CMD` in `ai-services/.env`)
 
-Use the official Tesseract Windows build and either add its directory to
-`PATH` or set `TESSERACT_CMD` to the full executable path.
+---
 
-## First-time setup
+## First-Time Setup
 
-Run the following commands from the repository root.
+Run all commands from the repository root (`FormSaathi/`).
 
-### 1. Install frontend dependencies
+### 1. Frontend
 
 ```powershell
 cd frontend
@@ -110,7 +66,7 @@ npm install
 cd ..
 ```
 
-### 2. Install backend dependencies and configure environment
+### 2. Backend & Database
 
 ```powershell
 cd backend
@@ -119,7 +75,7 @@ Copy-Item .env.example .env
 cd ..
 ```
 
-Edit `backend\.env`:
+Configure `backend/.env`:
 
 ```env
 PORT=5000
@@ -134,35 +90,16 @@ JWT_SECRET=replace-with-a-long-random-secret
 COOKIE_SECURE=false
 ```
 
-Use a long random `JWT_SECRET`. Do not commit `.env` files or credentials.
-
-### 3. Create and migrate the database
-
-For a new local database, run the base schema first:
+Create the MySQL database and base schema (if setting up a fresh database):
 
 ```powershell
-mysql -u root -p < database\schema.sql
+mysql -u root -p -e "CREATE DATABASE IF NOT EXISTS formsaathi;"
+mysql -u root -p formsaathi < database\schema.sql
 ```
 
-The current base schema already includes the username and OCR columns. Apply
-the feature migrations that are not included in the base schema:
+> **Auto-migration:** Starting the backend (`npm start`) automatically runs `src/config/migrate.js`, which idempotently creates and updates all required tables and columns (`003` through `008`). You do not need to run migration SQL files manually unless auditing.
 
-```powershell
-mysql -u root -p < database\migrations\003_add_eligibility.sql
-mysql -u root -p < database\migrations\004_add_audit_log.sql
-```
-
-For databases created from an older FormSaathi schema, apply only the
-missing migrations in order. Migrations `001_add_username.sql` and
-`002_add_ocr_metadata.sql` add legacy username and OCR support;
-`003_add_eligibility.sql` adds the eligibility tables; and
-`004_add_audit_log.sql` adds audit logging. Do not rerun a migration whose
-columns or tables already exist.
-
-If `applicant_profiles` or `extracted_requirements` is missing, apply
-`003_add_eligibility.sql` before opening the eligibility pages.
-
-### 4. Install and configure the AI service
+### 3. AI Services
 
 ```powershell
 cd ai-services
@@ -172,60 +109,61 @@ pip install -r requirements.txt
 cd ..
 ```
 
-If PowerShell blocks activation for the current process:
+If PowerShell blocks script activation in the current terminal:
 
 ```powershell
 Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
 ```
 
-## Running the project
+Create `ai-services/.env`:
 
-### Windows launcher
+```env
+TESSERACT_CMD=C:\Program Files\Tesseract-OCR\tesseract.exe
+BACKEND_ORIGIN=http://localhost:5000
 
-Start all three services:
+# Optional — enables Gemini plain-language explanations with [Page N] citations.
+# Without this key, /nlp/explain automatically uses deterministic extractive fallback.
+GEMINI_API_KEY=your_gemini_api_key_here
+GEMINI_MODEL=gemini-flash-latest
+```
+
+> **Security:** Never commit `.env` files, database passwords, JWT secrets, or API keys.
+
+---
+
+## Running the Project
+
+### Option A: Windows Launchers
 
 ```powershell
+# Start frontend, backend, and AI services
 .\start.bat
-```
-
-Or:
-
-```powershell
+# or
 .\dev.ps1
-```
 
-Stop the launcher-managed services with:
-
-```powershell
+# Stop launcher-managed services
 .\stop.bat
 ```
 
-### Manual startup
-
-Open three PowerShell windows.
+### Option B: Manual Startup (3 Terminals)
 
 ```powershell
-# Window 1: frontend
+# Terminal 1 — AI Services (:8000)
+cd ai-services
+.\.venv\Scripts\python.exe -m uvicorn main:app --reload --port 8000
+
+# Terminal 2 — Backend API (:5000)
+cd backend
+npm start
+
+# Terminal 3 — Frontend (:3000)
 cd frontend
 npm run dev
 ```
 
-```powershell
-# Window 2: backend
-cd backend
-npm start
-```
+Open **`http://localhost:3000`** in your browser.
 
-```powershell
-# Window 3: AI service
-cd ai-services
-.\.venv\Scripts\Activate.ps1
-uvicorn main:app --reload --port 8000
-```
-
-Open `http://localhost:3000`.
-
-## Health checks
+### Health Checks
 
 ```powershell
 Invoke-RestMethod http://localhost:3000/api/health
@@ -233,207 +171,101 @@ Invoke-RestMethod http://localhost:5000/api/health
 Invoke-RestMethod http://localhost:8000/health
 ```
 
-The AI health response should report OCR as available after Tesseract is
-installed and discoverable.
+Interactive FastAPI docs are available at `http://localhost:8000/docs`.
 
-Interactive API documentation is available at:
+---
 
-```text
-http://localhost:8000/docs
-```
+## API Overview
 
-## API overview
-
-All backend routes except registration, login, and health checks require the
-HTTP-only session cookie.
+All backend routes except `/api/health`, `/api/auth/register`, and `/api/auth/login` require the HTTP-only session cookie.
 
 ### Authentication
+- `POST /api/auth/register` — Create account (12–128 char strong password)
+- `POST /api/auth/login` — Authenticate and set HTTP-only JWT cookie
+- `GET /api/auth/me` — Get current authenticated user
+- `POST /api/auth/logout` — Clear session cookie
 
-```text
-POST /api/auth/register
-POST /api/auth/login
-GET  /api/auth/me
-POST /api/auth/logout
-```
+### Documents & Grounded AI
+- `GET /api/documents` — List user's uploaded documents
+- `POST /api/documents` — Upload `PDF`, `JPG`, `JPEG`, or `PNG` (`file` field)
+- `GET /api/documents/:id` — Document details and extracted pages
+- `PATCH /api/documents/:id` — Update `document_type`, `issue_date`, `expiry_date`, `verification_status`
+- `GET /api/documents/:id/file` — Stream original uploaded file
+- `GET /api/documents/:id/notice-analysis` — Structured notice summary & citations
+- `POST /api/documents/:id/explain` — Grounded Gemini/extractive summary and Q&A
+- `GET /api/documents/consistency-check` — Cross-document consistency audit
+- `GET /api/documents/compare?doc1=...&doc2=...` — Diff requirements between two notices
+- `DELETE /api/documents/:id` — Delete document and its extracted pages
 
-Example registration payload:
+### Applications, Gaps & Readiness
+- `GET /api/applications` / `POST /api/applications` — List or create applications
+- `GET /api/applications/:id` / `PATCH /api/applications/:id` / `DELETE /api/applications/:id`
+- `POST /api/applications/:id/source-document` — Link official notice PDF
+- `POST /api/applications/:id/supporting-document` — Link supporting certificate
+- `POST /api/applications/:id/analyze-gaps` & `GET /api/applications/:id/gaps` — Detect `AVAILABLE`, `EXPIRED`, `MISSING` documents
+- `GET /api/applications/:id/readiness` — Weighted readiness score & deadline urgency
+- `POST /api/applications/:id/checklist` & `PATCH /api/applications/:id/checklist/:itemId`
 
-```json
-{
-  "username": "applicant_01",
-  "email": "applicant@example.com",
-  "password": "Use-a-strong-password1!",
-  "confirmPassword": "Use-a-strong-password1!"
-}
-```
+### Eligibility, Recommendations, Deadlines & Help
+- `GET /api/eligibility/profile` & `PUT /api/eligibility/profile`
+- `POST /api/eligibility/evaluate/:applicationId`
+- `GET /api/recommendations` — Scholarship matching against applicant profile
+- `GET /api/notifications` & `PATCH /api/notifications/:id/read`
+- `GET /api/terminology` — English + Hindi government glossary
 
-Passwords must be 12–128 characters and contain lowercase, uppercase,
-numeric, and special characters.
+### AI Service Endpoints (`:8000`)
+- `GET /health`
+- `POST /extract/text`
+- `POST /nlp/extract-requirements`
+- `POST /nlp/explain`
+- `POST /eligibility/evaluate`
 
-### Documents
+---
 
-```text
-GET  /api/documents
-GET  /api/documents/:id
-POST /api/documents
-```
-
-`POST /api/documents` accepts one PDF in a multipart field named `file`.
-The backend validates the MIME type, file signature, size, and ownership,
-then sends the document to the AI service. Each page stores extracted text,
-the extraction method (`TEXT` or `OCR`), and OCR confidence where available.
-
-### Applications, requirements, and checklists
-
-```text
-GET   /api/applications
-POST  /api/applications
-GET   /api/applications/:id
-PATCH /api/applications/:id
-POST  /api/applications/:id/checklist
-PATCH /api/applications/:id/checklist/:itemId
-```
-
-### Applicant profile and eligibility
-
-Eligibility is an optional part of the wider application workflow. It is
-useful when an official notice defines measurable conditions such as income,
-age, category, domicile, education, or disability status. Applications that
-do not use eligibility rules can still use document analysis, requirements,
-checklists, deadlines, and progress tracking.
-
-```text
-GET   /api/eligibility/profile
-PUT   /api/eligibility/profile
-GET   /api/eligibility/requirements
-PATCH /api/eligibility/requirements/:id
-POST  /api/eligibility/evaluate/:applicationId
-```
-
-The current profile and evaluation flow is:
-
-1. Upload an official form, notice, or programme PDF.
-2. Extract and review detected requirements.
-3. Complete the profile fields relevant to the application.
-4. Evaluate the profile against an application when eligibility rules apply.
-5. Review every result and verify it against the current official guidelines.
-
-### AI service
-
-```text
-GET  /health
-POST /extract
-POST /extract/text
-POST /nlp/extract-requirements
-POST /eligibility/evaluate
-```
-
-The AI service uses selectable PDF text when available and falls back to
-Tesseract for pages with little or no text.
-
-## Database layout
-
-`database\schema.sql` creates the core tables:
-
-- `users`
-- `documents`
-- `document_pages`
-- `applications`
-- `requirements`
-- `requirement_evidence`
-- `checklist_items`
-
-Migration `003_add_eligibility.sql` adds:
-
-- `extracted_requirements`
-- `applicant_profiles`
-- `eligibility_results`
-- `eligibility_requirement_results`
-
-Migration `004_add_audit_log.sql` adds `audit_log`.
-
-## Testing and verification
-
-Frontend lint and production build:
+## Testing & Verification
 
 ```powershell
+# Backend unit & E2E tests
+cd backend
+npm test
+cd ..
+
+# AI Services test suite
+cd ai-services
+.\.venv\Scripts\python.exe -m pytest -v
+cd ..
+
+# Frontend typecheck, lint, and production build
 cd frontend
+.\node_modules\.bin\tsc.cmd --noEmit
 npm run lint
 npm run build
 cd ..
 ```
 
-Backend syntax and tests:
+---
 
-```powershell
-cd backend
-node --check src/server.js
-node --check src/routes/auth.js
-node --check src/routes/documents.js
-npm test
-cd ..
-```
+## Security Practices
 
-AI service syntax and tests:
+- **Authentication:** Passwords hashed with `bcrypt`; sessions stored in `HttpOnly`, `SameSite` cookies; login/register endpoints rate-limited.
+- **File Safety:** Magic-byte signature verification (`%PDF`, PNG, JPEG), 10 MB limit, randomized storage filenames in non-public `backend/storage/`, and strict per-user ownership checks.
+- **Database Safety:** Parameterized SQL queries across all MySQL routes.
+- **Origin Protection:** CORS and state-changing request origin checks bound to `WEB_ORIGIN`.
 
-```powershell
-cd ai-services
-.\.venv\Scripts\python.exe -m py_compile main.py
-.\.venv\Scripts\python.exe -m pytest
-cd ..
-```
+---
 
-To check OCR readiness while the AI service is running:
-
-```powershell
-Invoke-RestMethod http://localhost:8000/health
-```
-
-## Synthetic test dataset
-
-The `dataset\FormSaathi_Test_Dataset_v1\` directory contains synthetic and
-curated test-data scaffolding for OCR and requirement extraction. Use
-`dataset\generate_test_data.py` to generate synthetic PDFs when PyMuPDF is
-installed:
-
-```powershell
-cd dataset
-..\ai-services\.venv\Scripts\python.exe generate_test_data.py
-cd ..
-```
-
-Never add real Aadhaar cards, bank statements, caste certificates, private
-applications, or other personal documents to the repository. Keep source
-URLs, retrieval dates, versions, and expected outputs with any permitted
-test material.
-
-## Security notes
-
-- Passwords are hashed with bcrypt; they are never stored in plain text.
-- Sessions use HTTP-only, SameSite cookies.
-- Authentication attempts are rate limited.
-- State-changing browser requests use origin protection.
-- SQL statements use parameterized queries.
-- Uploaded files use generated storage names and private storage.
-- User ownership is checked before protected resources are returned.
-- Secrets are loaded from environment variables.
-- Sensitive document contents are not intentionally logged.
-
-Before production deployment, add HTTPS, secure cookies, malware scanning,
-backups, retention controls, object-storage access policies, account recovery,
-email verification, and security testing.
-
-## Repository layout
+## Repository Structure
 
 ```text
 FormSaathi/
-├── frontend/       Next.js web application
-├── backend/        Express API and private document storage
-├── ai-services/    FastAPI extraction and eligibility services
-├── database/       Base schema and ordered migrations
-├── dataset/        Synthetic and curated test-data scaffolding
-├── start.bat       Windows launcher
-├── dev.ps1         PowerShell launcher
-├── stop.bat        Launcher cleanup script
+├── frontend/       Next.js App Router web application & UI components
+├── backend/        Express REST API, MySQL migrations, and private storage
+├── ai-services/    FastAPI OCR, OpenCV preprocessing, EN/HI NLP, Gemini explainer
+├── database/       Base SQL schema and ordered migrations (003–008)
+├── dataset/        Synthetic test data generator and evaluation fixtures
+├── docs/           Project documentation
+├── start.bat       Windows multi-service launcher
+├── dev.ps1         PowerShell multi-service launcher
+├── stop.bat        Service shutdown helper
 └── README.md
 ```

@@ -1,7 +1,5 @@
 """
 FormSaathi AI Services
-Copyright (c) 2024-2026 FormSaathi Technologies Pvt. Ltd.
-All rights reserved.
 
 Intelligent document extraction, NLP-powered requirement detection,
 and rule-based eligibility evaluation for Indian government schemes,
@@ -11,10 +9,13 @@ FastAPI application entry point.
 """
 import os
 
+from dotenv import load_dotenv
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from routers import extract, nlp, eligibility, health
+load_dotenv()
+
+from routers import extract, nlp, eligibility, health, explainer
 
 app = FastAPI(
     title="FormSaathi AI Services",
@@ -40,3 +41,4 @@ app.include_router(health.router)
 app.include_router(extract.router)
 app.include_router(nlp.router)
 app.include_router(eligibility.router)
+app.include_router(explainer.router)

@@ -1,7 +1,5 @@
 """
 FormSaathi AI Services — Eligibility Evaluation Router
-Copyright (c) 2024-2026 FormSaathi Technologies Pvt. Ltd.
-All rights reserved.
 
 Rule-based eligibility evaluator. Does NOT use ML for decisions —
 the logic is deterministic and auditable. Each result includes

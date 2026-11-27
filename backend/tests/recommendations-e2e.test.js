@@ -1,13 +1,3 @@
-/**
- * FormSaathi — Comprehensive End-to-End Recommendation Engine Live Tests
- * Copyright (c) 2024-2026 FormSaathi Technologies Pvt. Ltd.
- * All rights reserved.
- *
- * Validates recommendation engine against live MySQL database with multiple
- * diverse student demographic and academic profiles.
- *
- * Run: node --test tests/recommendations-e2e.test.js
- */
 const assert = require("node:assert/strict");
 const test = require("node:test");
 require("dotenv").config();

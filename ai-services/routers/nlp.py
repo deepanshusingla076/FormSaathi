@@ -1,7 +1,5 @@
 """
 FormSaathi AI Services — NLP Requirement Extraction Router
-Copyright (c) 2024-2026 FormSaathi Technologies Pvt. Ltd.
-All rights reserved.
 
 Extracts structured requirements from plain text using rule-based
 NLP patterns. Covers Indian government schemes, scholarships,
@@ -36,9 +34,14 @@ _INCOME_PATTERNS = [
         re.I,
     ), "income_limit"),
     (re.compile(
-        r"(?:BPL|Below\s*Poverty\s*Line|APL|Above\s*Poverty\s*Line)",
+        r"(?:BPL|Below\s*Poverty\s*Line|APL|Above\s*Poverty\s*Line|बीपीएल|गरीबी\s*रेखा)",
         re.I,
     ), "poverty_line_status"),
+    (re.compile(
+        r"(?:वार्षिक|पारिवारिक|कुल)\s*आय\s*(?:अधिकतम|कम\s*से\s*कम|सीमा)?\s*"
+        r"(?:रु\.?|रुपये|INR|₹)?\s*([\d,]+(?:\.\d+)?)\s*(?:लाख|हजार|करोड़)?",
+        re.I,
+    ), "income_limit"),
 ]
 
 # ---------------------------------------------------------------------------
@@ -57,6 +60,10 @@ _PERCENTAGE_PATTERNS = [
         r"(?:out\s*of\s*10)?",
         re.I,
     ), "cgpa_threshold"),
+    (re.compile(
+        r"(?:न्यूनतम|कम\s*से\s*कम)\s*(\d{2,3}(?:\.\d+)?)\s*(?:%|प्रतिशत)\s*(?:अंक)?",
+        re.I,
+    ), "percentage_threshold"),
 ]
 
 # ---------------------------------------------------------------------------
@@ -67,6 +74,10 @@ _CASTE_PATTERNS = [
         r"\b(SC|ST|OBC|EWS|General|GEN|Scheduled\s+Caste|Scheduled\s+Tribe|"
         r"Other\s+Backward|Economically\s+Weaker|DNT|De-notified|"
         r"Vimukt\s+Jati|NT|Nomadic\s+Tribe)\b",
+        re.I,
+    ), "caste_category"),
+    (re.compile(
+        r"(अनुसूचित\s+जाति|अनुसूचित\s+जनजाति|अन्य\s+पिछड़ा\s+वर्ग|आर्थिक\s+रूप\s+से\s+कमजोर|सामान्य\s+वर्ग)",
         re.I,
     ), "caste_category"),
 ]
@@ -89,6 +100,11 @@ _DOCUMENT_PATTERNS = [
         r"experience\s+certificate|driving\s+licen[sc]e)\b",
         re.I,
     ), "document_required"),
+    (re.compile(
+        r"(आधार\s*कार्ड|आय\s*प्रमाण\s*पत्र|जाति\s*प्रमाण\s*पत्र|निवास\s*प्रमाण\s*पत्र|"
+        r"अंकतालिका|मार्कशीट|बैंक\s*पासबुक|राशन\s*कार्ड|जन्म\s*प्रमाण\s*पत्र|दिव्यांग\s*प्रमाण\s*पत्र)",
+        re.I,
+    ), "document_required"),
 ]
 
 # ---------------------------------------------------------------------------
@@ -102,20 +118,46 @@ _AGE_PATTERNS = [
         r"(\d{1,3})\s*(?:years?)?",
         re.I,
     ), "age_limit"),
+    (re.compile(
+        r"(?:आयु|उम्र)\s*(?:सीमा|कम\s*से\s*कम|अधिकतम)?\s*(\d{1,3})\s*वर्ष",
+        re.I,
+    ), "age_limit"),
 ]
 
 # ---------------------------------------------------------------------------
-# Deadline / date patterns
+# Opening & Closing Deadline / date patterns
 # ---------------------------------------------------------------------------
+_OPENING_DATE_PATTERNS = [
+    (re.compile(
+        r"(?:portal\s+opens?|opening\s+date|start\s+date|commencement\s+date|"
+        r"application\s+starts?|applications?\s+open(?:ing)?(?:\s+from)?|"
+        r"आवेदन\s+प्रारंभ(?:\s+तिथि)?|शुरुआती\s+तिथि)\s*:?\s*"
+        r"(\d{1,2}[/-]\d{1,2}[/-]\d{2,4}|\d{1,2}\s+"
+        r"(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\s+\d{2,4})",
+        re.I,
+    ), "opening_date"),
+]
+
 _DEADLINE_PATTERNS = [
     (re.compile(
         r"(?:last\s+date|deadline|closing\s+date|"
         r"last\s+day|end\s+date|due\s+date|apply\s+before|"
-        r"on\s+or\s+before)\s*(?:for\s+\w+\s*)?\s*:?\s*"
+        r"on\s+or\s+before|अंतिम\s+तिथि|अंतिम\s+दिनांक)\s*(?:for\s+[\w\s]+\s*)?\s*:?\s*"
         r"(\d{1,2}[/-]\d{1,2}[/-]\d{2,4}|\d{1,2}\s+"
         r"(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\s+\d{2,4})",
         re.I,
     ), "deadline"),
+]
+
+# ---------------------------------------------------------------------------
+# Exceptions, relaxations, and important instructions
+# ---------------------------------------------------------------------------
+_EXCEPTION_PATTERNS = [
+    (re.compile(
+        r"([^.\n।]*(?:relaxation|exempt(?:ed|ion)?|exception|concession|unless|provided\s+that|"
+        r"आयु\s+में\s+छूट|शुल्क\s+में\s+छूट|छूट\s+दी\s+जाएगी)[^.\n।]*)",
+        re.I,
+    ), "exception_or_relaxation"),
 ]
 
 # ---------------------------------------------------------------------------
@@ -185,8 +227,8 @@ def extract_requirements(text: str, source_page: int | None = None) -> list[dict
                 continue
             value = _normalize_income(match.group(1))
             context = text[max(0, match.start() - 60):match.end() + 60].strip()
-            # Detect lakh/crore multipliers in surrounding text
-            multiplier_match = re.search(r"(lakh|lakhs?|lac)\b", context, re.I)
+            # Detect lakh/crore multipliers in surrounding text (English & Hindi)
+            multiplier_match = re.search(r"(lakh|lakhs?|lac|लाख)\b", context, re.I)
             if multiplier_match and value and value < 1000:
                 value = value * 100000
             requirements.append({
@@ -273,16 +315,34 @@ def extract_requirements(text: str, source_page: int | None = None) -> list[dict
                     continue
             except (ValueError, IndexError):
                 continue
+            matched_str = match.group(0).strip()
+            op = ">=" if re.search(r"at\s*least|minimum|above|कम\s*से\s*कम", matched_str, re.I) else "<="
             context = text[max(0, match.start() - 40):match.end() + 40].strip()
             requirements.append({
                 "requirement_type": req_type,
-                "description": f"Age restriction: {match.group(0).strip()}",
-                "operator": "<=",
+                "description": f"Age restriction: {matched_str}",
+                "operator": op,
                 "required_value": value,
                 "unit": "years",
                 "source_text": context,
                 "source_page": source_page,
                 "nlp_confidence": 0.72,
+                "review_status": "NEEDS_REVIEW",
+            })
+
+    # --- Opening dates ---
+    for pattern, req_type in _OPENING_DATE_PATTERNS:
+        for match in pattern.finditer(text):
+            context = text[max(0, match.start() - 30):match.end() + 30].strip()
+            requirements.append({
+                "requirement_type": req_type,
+                "description": f"Opening date: {match.group(1).strip()}",
+                "operator": "AFTER",
+                "required_value": None,
+                "unit": "date",
+                "source_text": context,
+                "source_page": source_page,
+                "nlp_confidence": 0.84,
                 "review_status": "NEEDS_REVIEW",
             })
 
@@ -299,6 +359,26 @@ def extract_requirements(text: str, source_page: int | None = None) -> list[dict
                 "source_text": context,
                 "source_page": source_page,
                 "nlp_confidence": 0.85,
+                "review_status": "NEEDS_REVIEW",
+            })
+
+    # --- Exceptions & relaxations ---
+    seen_exceptions = set()
+    for pattern, req_type in _EXCEPTION_PATTERNS:
+        for match in pattern.finditer(text):
+            clause = match.group(1).strip()
+            if len(clause) < 15 or clause.lower() in seen_exceptions:
+                continue
+            seen_exceptions.add(clause.lower())
+            requirements.append({
+                "requirement_type": req_type,
+                "description": f"Exception / Relaxation: {clause[:220]}",
+                "operator": None,
+                "required_value": None,
+                "unit": "exception",
+                "source_text": clause[:500],
+                "source_page": source_page,
+                "nlp_confidence": 0.74,
                 "review_status": "NEEDS_REVIEW",
             })
 

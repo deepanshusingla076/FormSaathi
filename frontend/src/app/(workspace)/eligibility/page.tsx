@@ -1,7 +1,3 @@
-/*
- * FormSaathi — Eligibility Check Page
- * Copyright (c) 2024-2026 FormSaathi Technologies Pvt. Ltd.
- */
 "use client";
 
 import { useEffect, useState } from "react";

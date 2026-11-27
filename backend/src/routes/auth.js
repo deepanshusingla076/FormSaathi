@@ -1,14 +1,10 @@
-/**
- * FormSaathi — Intelligent Document & Application Preparation Platform
- * Copyright (c) 2024-2026 FormSaathi Technologies Pvt. Ltd.
- * All rights reserved.
- */
 const bcrypt = require("bcryptjs");
 const express = require("express");
 const { z } = require("zod");
 const { getPool } = require("../config/db");
 const { requireAuth } = require("../middleware/auth");
 const { setSession } = require("../utils/session");
+const { logAudit } = require("../utils/audit");
 
 const router = express.Router();
 const registrationSchema = z
@@ -69,6 +65,7 @@ router.post("/register", async (request, response, next) => {
       email: credentials.email,
     };
     setSession(response, user);
+    void logAudit({ userId: user.id, action: "USER_REGISTER", resourceType: "user", resourceId: user.id, request });
     return response.status(201).json({ success: true, data: { user } });
   } catch (error) {
     return next(error);
@@ -103,6 +100,7 @@ router.post("/login", async (request, response, next) => {
       email: userRecord.email,
     };
     setSession(response, user);
+    void logAudit({ userId: user.id, action: "USER_LOGIN", resourceType: "user", resourceId: user.id, request });
     return response.json({ success: true, data: { user } });
   } catch (error) {
     return next(error);

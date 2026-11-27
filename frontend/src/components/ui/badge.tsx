@@ -9,8 +9,8 @@ const badgeVariants = cva(
         neutral: "bg-stone text-ink-soft",
         forest: "bg-forest-soft text-forest",
         terracotta: "bg-terracotta-soft text-terracotta",
-        warning: "bg-[#f4e6d2] text-warning",
-        danger: "bg-[#f3d9d9] text-danger",
+        warning: "bg-amber-100 text-amber-700 dark:bg-amber-950/40 dark:text-amber-300",
+        danger: "bg-red-100 text-danger dark:bg-red-950/40 dark:text-red-400",
         ink: "bg-ink text-cream",
       },
     },
@@ -23,7 +23,5 @@ export function Badge({
   tone,
   ...props
 }: React.HTMLAttributes<HTMLSpanElement> & VariantProps<typeof badgeVariants>) {
-  return (
-    <span className={cn(badgeVariants({ tone }), className)} {...props} />
-  );
+  return <span className={cn(badgeVariants({ tone }), className)} {...props} />;
 }

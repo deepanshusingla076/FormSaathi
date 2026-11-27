@@ -1,9 +1,3 @@
-/*
- * FormSaathi — Type Definitions
- * Copyright (c) 2024-2026 FormSaathi Technologies Pvt. Ltd.
- * All rights reserved.
- */
-
 export type SessionUser = {
   id: number;
   username: string;
@@ -15,6 +9,10 @@ export type DocumentStatus = "PENDING" | "PROCESSING" | "COMPLETED" | "FAILED";
 export type DocumentItem = {
   id: number;
   originalName: string;
+  documentType?: string | null;
+  issueDate?: string | null;
+  expiryDate?: string | null;
+  verificationStatus?: "UNVERIFIED" | "REVIEWED" | "REJECTED";
   status: DocumentStatus;
   createdAt: string;
   pageCount?: number;
@@ -32,9 +30,13 @@ export type DocumentDetail = DocumentItem & {
 };
 
 export type ApplicationStatus =
+  | "NOT_STARTED"
   | "DRAFT"
   | "IN_PROGRESS"
+  | "DOCUMENTS_PENDING"
+  | "READY_TO_APPLY"
   | "SUBMITTED"
+  | "COMPLETED"
   | "CLOSED";
 
 export type ChecklistItem = {
@@ -56,6 +58,17 @@ export type ApplicationItem = {
 
 export type ApplicationDetail = ApplicationItem & {
   checklist: ChecklistItem[];
+  notes?: string | null;
+};
+
+export type ApplicationGap = {
+  id: number;
+  title: string;
+  requirement_type: string;
+  status: "MISSING" | "AVAILABLE" | "EXPIRED" | "NEEDS_REVIEW" | "NOT_APPLICABLE";
+  matchedDocumentName: string | null;
+  source_page: number | null;
+  source_text: string | null;
 };
 
 export type ApiSuccess<T> = {
@@ -199,4 +212,130 @@ export type RecommendationSummary = {
   needsReview: number;
   likelyIneligible: number;
   incompleteData: number;
+};
+
+// ---- Government Notice Analysis Types ----
+
+export type NoticeRequirementItem = {
+  id: number;
+  pageNumber: number;
+  requirementType: string;
+  description: string;
+  operator: string | null;
+  requiredValue: number | null;
+  unit: string | null;
+  sourceText: string;
+  nlpConfidence: number;
+  reviewStatus: ReviewStatus;
+};
+
+export type NoticeSnippet = {
+  text: string;
+  sourcePage: number;
+};
+
+export type NoticeAnalysisPayload = {
+  document: {
+    id: number;
+    originalName: string;
+    documentType: string | null;
+    pageCount: number;
+  };
+  analysis: {
+    purpose: {
+      summary: string;
+      sourcePage: number | null;
+      available: boolean;
+    };
+    eligibilityCriteria: NoticeRequirementItem[];
+    requiredDocuments: NoticeRequirementItem[];
+    importantDates: NoticeRequirementItem[];
+    feesAndBenefits: NoticeSnippet[];
+    importantInstructions: NoticeSnippet[];
+    qualityCheck: {
+      hasWarnings: boolean;
+      lowConfidencePages: Array<{ pageNumber: number; ocrConfidence: number }>;
+      message: string;
+    };
+    disclaimer: string;
+  };
+};
+
+export type ConsistencyIssue = {
+  type: "EXPIRED_DOCUMENT" | "LOW_OCR_QUALITY" | "NAME_MISMATCH" | "DOB_MISMATCH";
+  severity: "HIGH" | "MEDIUM";
+  documentIds: number[];
+  documentNames: string[];
+  message: string;
+};
+
+export type ConsistencyCheckPayload = {
+  consistent: boolean;
+  checkedDocuments: number;
+  issues: ConsistencyIssue[];
+  extractedSummary: Array<{
+    documentId: number;
+    originalName: string;
+    documentType: string | null;
+    extractedName: string | null;
+    extractedDob: string | null;
+    expiryDate: string | null;
+  }>;
+  disclaimer: string;
+};
+
+export type NoticeComparisonPayload = {
+  baseDocument: { id: number; originalName: string; documentType: string | null };
+  comparedDocument: { id: number; originalName: string; documentType: string | null };
+  summary: { added: number; removed: number; changed: number; unchanged: number };
+  differences: {
+    addedInSecondNotice: NoticeRequirementItem[];
+    removedFromFirstNotice: NoticeRequirementItem[];
+    modifiedThresholds: Array<{ base: NoticeRequirementItem; updated: NoticeRequirementItem }>;
+    unchanged: NoticeRequirementItem[];
+  };
+};
+
+export type TerminologyItem = {
+  term: string;
+  category: string;
+  en: string;
+  hi: string;
+  tip: string;
+};
+
+export type DeadlineRiskItem = {
+  applicationId: number;
+  applicationName: string;
+  deadline: string;
+  daysRemaining: number;
+  riskLevel: "PAST_DUE" | "CRITICAL" | "HIGH" | "MODERATE" | "LOW";
+  status: ApplicationStatus;
+  pendingTasks: number;
+  totalTasks: number;
+  message: string;
+};
+
+export type DocumentExplanation = {
+  mode: "gemini" | "extractive_fallback";
+  plain_summary: string;
+  key_takeaways: string[];
+  eligibility_overview: string[];
+  required_documents_summary: string[];
+  important_dates: string[];
+  exceptions_and_warnings: string[];
+  answer: string | null;
+  ai_note: string;
+  disclaimer: string;
+};
+
+export type NotificationItem = {
+  id: number;
+  applicationId: number | null;
+  type: "DEADLINE_REMINDER" | "GAP_ALERT" | "SYSTEM";
+  title: string;
+  message: string;
+  dueDate: string | null;
+  isRead: boolean;
+  createdAt: string;
 };

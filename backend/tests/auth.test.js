@@ -1,10 +1,3 @@
-/**
- * FormSaathi — Backend Auth Tests
- * Copyright (c) 2024-2026 FormSaathi Technologies Pvt. Ltd.
- * All rights reserved.
- *
- * Run: node --test backend/tests/auth.test.js
- */
 const assert = require("node:assert/strict");
 const test = require("node:test");
 const { z } = require("zod");

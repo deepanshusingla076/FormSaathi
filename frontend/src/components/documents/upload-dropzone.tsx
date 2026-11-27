@@ -7,6 +7,8 @@ import { Progress } from "@/components/ui/progress";
 import { cn } from "@/lib/cn";
 
 const MAX_BYTES = 10 * 1024 * 1024;
+const ALLOWED_EXTENSIONS = [".pdf", ".jpg", ".jpeg", ".png"];
+const ALLOWED_MIME_TYPES = ["application/pdf", "image/jpeg", "image/png"];
 
 export function UploadDropzone({
   busy,
@@ -20,8 +22,10 @@ export function UploadDropzone({
 
   async function handleFile(file?: File) {
     if (!file) return;
-    if (file.type !== "application/pdf" && !file.name.toLowerCase().endsWith(".pdf")) {
-      setLocalError("Only PDF files are accepted.");
+    const lowerName = file.name.toLowerCase();
+    const hasAllowedExt = ALLOWED_EXTENSIONS.some((ext) => lowerName.endsWith(ext));
+    if (!ALLOWED_MIME_TYPES.includes(file.type) && !hasAllowedExt) {
+      setLocalError("Only PDF, JPG, JPEG, and PNG files are accepted.");
       return;
     }
     if (file.size > MAX_BYTES) {
@@ -53,9 +57,9 @@ export function UploadDropzone({
         <div className="flex items-start gap-3">
           <Upload className="mt-0.5 h-5 w-5 text-forest" />
           <div>
-            <p className="font-medium">Upload an official PDF</p>
+            <p className="font-medium">Upload an official document or notice</p>
             <p className="mt-1 text-sm text-muted">
-              PDF only · 10 MB maximum · file signature checked on the server
+              PDF, JPG, JPEG, or PNG · 10 MB maximum · file signature checked on the server
             </p>
           </div>
         </div>
@@ -68,7 +72,7 @@ export function UploadDropzone({
         >
           <input
             type="file"
-            accept="application/pdf,.pdf"
+            accept="application/pdf,.pdf,image/jpeg,.jpg,.jpeg,image/png,.png"
             className="sr-only"
             disabled={busy}
             onChange={(event) => {
@@ -76,7 +80,7 @@ export function UploadDropzone({
               event.target.value = "";
             }}
           />
-          {busy ? "Processing..." : "Choose PDF"}
+          {busy ? "Processing..." : "Choose File"}
         </label>
       </div>
       {busy ? (

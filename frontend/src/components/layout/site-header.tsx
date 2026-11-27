@@ -11,7 +11,6 @@ import { cn } from "@/lib/cn";
 const links = [
   { href: "#how-it-works", label: "How it works" },
   { href: "#sources", label: "Sources" },
-  { href: "#workspace", label: "Workspace" },
   { href: "#faq", label: "FAQ" },
 ];
 
@@ -26,66 +25,42 @@ export function SiteHeader() {
         </Link>
         <nav className="hidden items-center gap-7 text-sm text-ink-soft md:flex">
           {links.map((link) => (
-            <a key={link.href} href={link.href} className="hover:text-ink">
+            <a key={link.href} href={link.href} className="hover:text-ink transition-colors">
               {link.label}
             </a>
           ))}
         </nav>
         <div className="hidden items-center gap-2 md:flex">
           <ThemeToggle />
-          <Link
-            href="/login"
-            className={cn(buttonVariants({ variant: "ghost", size: "sm" }))}
-          >
+          <Link href="/login" className={cn(buttonVariants({ variant: "ghost", size: "sm" }))}>
             Sign in
           </Link>
-          <Link
-            href="/register"
-            className={cn(buttonVariants({ size: "sm" }))}
-          >
-            Create account
+          <Link href="/register" className={cn(buttonVariants({ size: "sm" }))}>
+            Get started
           </Link>
         </div>
-        <Button
-          variant="ghost"
-          size="sm"
-          className="md:hidden"
-          aria-label={open ? "Close menu" : "Open menu"}
-          onClick={() => setOpen((value) => !value)}
-        >
-          {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-        </Button>
-        <div className="absolute right-14 md:hidden">
+        <div className="flex items-center gap-2 md:hidden">
           <ThemeToggle />
+          <Button variant="ghost" size="sm" aria-label={open ? "Close menu" : "Open menu"} onClick={() => setOpen((v) => !v)}>
+            {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+          </Button>
         </div>
       </div>
-      {open ? (
+      {open && (
         <div className="border-t border-stone px-5 py-4 md:hidden">
           <nav className="flex flex-col gap-3 text-sm">
             {links.map((link) => (
-              <a
-                key={link.href}
-                href={link.href}
-                onClick={() => setOpen(false)}
-                className="py-1 text-ink-soft"
-              >
+              <a key={link.href} href={link.href} onClick={() => setOpen(false)} className="py-1 text-ink-soft">
                 {link.label}
               </a>
             ))}
           </nav>
           <div className="mt-4 flex gap-2">
-            <Link
-              href="/login"
-              className={cn(buttonVariants({ variant: "secondary" }), "flex-1")}
-            >
-              Sign in
-            </Link>
-            <Link href="/register" className={cn(buttonVariants(), "flex-1")}>
-              Create account
-            </Link>
+            <Link href="/login" className={cn(buttonVariants({ variant: "secondary" }), "flex-1")}>Sign in</Link>
+            <Link href="/register" className={cn(buttonVariants(), "flex-1")}>Get started</Link>
           </div>
         </div>
-      ) : null}
+      )}
     </header>
   );
 }

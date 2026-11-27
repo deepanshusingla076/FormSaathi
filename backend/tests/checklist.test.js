@@ -1,10 +1,3 @@
-/**
- * FormSaathi — Smart Document Checklist Generator Tests
- * Copyright (c) 2024-2026 FormSaathi Technologies Pvt. Ltd.
- * All rights reserved.
- *
- * Run: node --test tests/checklist.test.js
- */
 const assert = require("node:assert/strict");
 const test = require("node:test");
 const { z } = require("zod");
