@@ -1,56 +1,57 @@
 @import "tailwindcss";
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* ── Light theme ── */
+/* ── Light theme: Matte Gazette Limestone ── */
 :root {
-  --paper: #f5f5f7;
-  --cream: #ffffff;
-  --ink: #0f1117;
-  --ink-soft: #374151;
-  --muted: #6b7280;
-  --stone: #e5e7eb;
-  --stone-strong: #d1d5db;
+  --paper: #f3f0e8;
+  --cream: #faf8f3;
+  --ink: #12181d;
+  --ink-soft: #2e3842;
+  --muted: #5f6b75;
+  --stone: #e2ddd1;
+  --stone-strong: #c8c0b0;
 
-  /* Brand — indigo */
-  --forest: #4f46e5;
-  --forest-hover: #4338ca;
-  --forest-soft: #eef2ff;
+  /* Primary — Matte Sovereign Peacock-Teal */
+  --forest: #0f4c5c;
+  --forest-hover: #0a3744;
+  --forest-soft: #e4eff1;
 
-  /* Accent — emerald */
-  --terracotta: #059669;
-  --terracotta-hover: #047857;
-  --terracotta-soft: #ecfdf5;
+  /* Accent — Matte Burnished Saffron-Terracotta */
+  --terracotta: #b8531b;
+  --terracotta-hover: #964112;
+  --terracotta-soft: #f9ede4;
 
-  --success: #059669;
-  --warning: #d97706;
-  --danger: #dc2626;
-  --shadow: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
-  --shadow-hover: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+  --success: #1b6b4a;
+  --warning: #b45309;
+  --danger: #9f1239;
+  --shadow: 0 1px 2px 0 rgb(18 24 29 / 0.05), 0 1px 1px -1px rgb(18 24 29 / 0.04);
+  --shadow-hover: 0 14px 28px -10px rgb(18 24 29 / 0.12), 0 4px 10px -4px rgb(18 24 29 / 0.06);
 }
 
-/* ── Dark theme ── */
+/* ── Dark theme: Matte Slate Charcoal & Burnished Brass ── */
 html.dark {
-  --paper: #0a0a0f;
-  --cream: #111118;
-  --ink: #f9fafb;
-  --ink-soft: #d1d5db;
-  --muted: #9ca3af;
-  --stone: #1f2937;
-  --stone-strong: #374151;
+  color-scheme: dark;
+  --paper: #161d23;
+  --cream: #1e272f;
+  --ink: #f2efe8;
+  --ink-soft: #d3d8dd;
+  --muted: #98a4ae;
+  --stone: #2c3842;
+  --stone-strong: #3e4d59;
 
-  --forest: #818cf8;
-  --forest-hover: #a5b4fc;
-  --forest-soft: #1e1b4b;
+  --forest: #54bad0;
+  --forest-hover: #70cadc;
+  --forest-soft: #17343e;
 
-  --terracotta: #34d399;
-  --terracotta-hover: #6ee7b7;
-  --terracotta-soft: #022c22;
+  --terracotta: #e89b54;
+  --terracotta-hover: #f2b072;
+  --terracotta-soft: #332417;
 
-  --success: #34d399;
-  --warning: #fbbf24;
-  --danger: #f87171;
-  --shadow: 0 1px 3px 0 rgb(0 0 0 / 0.5), 0 1px 2px -1px rgb(0 0 0 / 0.4);
-  --shadow-hover: 0 10px 15px -3px rgb(0 0 0 / 0.6), 0 4px 6px -4px rgb(0 0 0 / 0.5);
+  --success: #4ac28d;
+  --warning: #e89b54;
+  --danger: #eb758b;
+  --shadow: 0 1px 3px 0 rgb(0 0 0 / 0.35), 0 1px 2px -1px rgb(0 0 0 / 0.25);
+  --shadow-hover: 0 16px 32px -10px rgb(0 0 0 / 0.48), 0 4px 10px -4px rgb(0 0 0 / 0.32);
 }
 
 @theme inline {
@@ -138,10 +139,19 @@ h1, h2, h3, .font-display {
   outline-offset: 2px;
 }
 
-/* subtle dot grid for hero */
+/* Subtle archival dot grid */
 .paper-grid {
   background-image: radial-gradient(circle, var(--stone-strong) 1px, transparent 1px);
-  background-size: 28px 28px;
+  background-size: 26px 26px;
+}
+
+/* Dignified sovereign hairline accent */
+.tricolor-rule {
+  background: linear-gradient(90deg, #b8531b 0%, #d8d2c5 50%, #1b6b4a 100%);
+}
+
+html.dark .tricolor-rule {
+  background: linear-gradient(90deg, #e08d44 0%, #46535e 50%, #3ba87a 100%);
 }
 
 ::-webkit-scrollbar { width: 7px; height: 7px; }
@@ -153,7 +163,7 @@ h1, h2, h3, .font-display {
   from { opacity: 0; transform: translateY(8px); }
   to { opacity: 1; transform: translateY(0); }
 }
-.animate-rise { animation: rise 220ms cubic-bezier(0.16, 1, 0.3, 1); }
+.animate-rise { animation: rise 240ms cubic-bezier(0.16, 1, 0.3, 1); }
 
 @keyframes shimmer {
   from { background-position: 200% 0; }

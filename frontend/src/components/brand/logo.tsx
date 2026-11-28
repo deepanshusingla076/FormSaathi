@@ -8,38 +8,44 @@ export function Logo({
   markClassName?: string;
 }) {
   return (
-    <span className={cn("inline-flex shrink-0 items-center gap-2.5 select-none", className)}>
+    <span className={cn("inline-flex shrink-0 items-center gap-3 select-none", className)}>
       <span
         className={cn(
-          "relative flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] bg-gradient-to-br from-forest to-forest-hover text-cream shadow-sm ring-1 ring-inset ring-white/15",
+          "relative flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] bg-forest text-[#faf8f3] shadow-sm ring-1 ring-inset ring-white/15 dark:bg-[#196575]",
           markClassName,
         )}
         aria-hidden
       >
-        {/* Architectural layered folio prism forming an abstract 'F' */}
+        {/* Sovereign Octagonal Seal & Meridian Folio */}
         <svg
           viewBox="0 0 24 24"
-          width="20"
-          height="20"
+          width="21"
+          height="21"
           fill="none"
-          className="h-5 w-5 shrink-0"
+          className="h-[21px] w-[21px] shrink-0"
         >
+          {/* Chamfered octagonal civic seal */}
           <path
-            d="M5.5 5.5C5.5 4.67 6.17 4 7 4H17.5L15 8.5H9.5V11H14.5L12.5 14.5H9.5V20H5.5V5.5Z"
+            d="M7.5 2.75H16.5L21.25 7.5V16.5L16.5 21.25H7.5L2.75 16.5V7.5L7.5 2.75Z"
+            stroke="currentColor"
+            strokeOpacity="0.45"
+            strokeWidth="1.25"
+          />
+          {/* Interlocking precision folio & upward compass meridian */}
+          <path
+            d="M8.25 7.5H15.75L14.1 10.25H10.9V12.2H14.4L12.95 14.7H10.9V17.75H8.25V7.5Z"
             fill="currentColor"
           />
-          <path
-            d="M15.5 14.5L18.5 14.5L18.5 19.5C18.5 19.78 18.28 20 18 20H15.5V14.5Z"
-            fill="#34d399"
-          />
+          {/* Burnished saffron sovereign pivot */}
+          <circle cx="15.5" cy="16" r="1.85" fill="#e08d44" />
         </svg>
       </span>
       <span className="flex flex-col">
         <span className="font-display text-[17px] font-bold tracking-tight text-ink leading-none">
           FormSaathi
         </span>
-        <span className="mt-1 text-[9px] font-semibold uppercase tracking-[0.14em] text-muted leading-none">
-          Document Intelligence
+        <span className="mt-1 text-[9px] font-semibold uppercase tracking-[0.16em] text-muted leading-none">
+          Citizen Document Desk
         </span>
       </span>
     </span>

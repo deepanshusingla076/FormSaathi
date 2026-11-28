@@ -68,6 +68,7 @@ function AppShellContent({ children }: { children: React.ReactNode }) {
   const sidebar = (
     <div className="flex h-full flex-col justify-between">
       <div>
+        <div className="tricolor-rule h-[2px] w-full" aria-hidden />
         <div className="px-5 py-5 border-b border-stone">
           <Link href="/dashboard" className="block focus:outline-none">
             <Logo />
@@ -95,7 +96,7 @@ function AppShellContent({ children }: { children: React.ReactNode }) {
                 className={cn(
                   "group flex items-center justify-between rounded-xl px-3.5 py-2.5 text-sm font-medium transition-all duration-150",
                   active
-                    ? "bg-forest text-cream shadow-sm"
+                    ? "bg-forest text-[#faf8f3] shadow-sm dark:bg-[#196575]"
                     : "text-ink-soft hover:bg-stone hover:text-ink",
                 )}
               >
@@ -103,7 +104,7 @@ function AppShellContent({ children }: { children: React.ReactNode }) {
                   <Icon
                     className={cn(
                       "h-4 w-4 shrink-0 transition-colors",
-                      active ? "text-cream" : "text-muted group-hover:text-forest",
+                      active ? "text-[#faf8f3]" : "text-muted group-hover:text-forest",
                     )}
                   />
                   <span>{item.label}</span>
@@ -111,14 +112,14 @@ function AppShellContent({ children }: { children: React.ReactNode }) {
                 {item.href === "/deadlines" && unreadNotifications > 0 ? (
                   <span className={cn(
                     "rounded-full px-1.5 py-0.5 text-[10px] font-bold",
-                    active ? "bg-cream/20 text-cream" : "bg-danger/15 text-danger",
+                    active ? "bg-white/20 text-[#faf8f3]" : "bg-danger/15 text-danger",
                   )}>
                     {unreadNotifications}
                   </span>
                 ) : item.badge ? (
                   <span className={cn(
                     "rounded-md px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider",
-                    active ? "bg-cream/20 text-cream" : "bg-forest-soft text-forest",
+                    active ? "bg-white/20 text-[#faf8f3]" : "bg-forest-soft text-forest",
                   )}>
                     {item.badge}
                   </span>

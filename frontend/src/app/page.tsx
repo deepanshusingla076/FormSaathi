@@ -6,6 +6,7 @@ import {
   FileSearch,
   FolderLock,
   Languages,
+  Scale,
   Shield,
   Sparkles,
   Zap,
@@ -22,49 +23,45 @@ const steps = [
   {
     n: "01",
     icon: FileSearch,
-    title: "Upload official notice",
-    body: "Drop in a scheme PDF or scanned circular. Magic-byte validation and SHA-256 duplicate checks run automatically.",
+    title: "Preserve the primary notice",
+    body: "Upload an official gazette, scholarship circular, or scanned form. Every file is verified by signature and archived privately.",
   },
   {
     n: "02",
     icon: Sparkles,
-    title: "Extract & explain",
-    body: "PyMuPDF + Tesseract OCR read English and Hindi pages. Gemini AI explains rules in plain words with [Page N] citations.",
+    title: "Decode clauses with citations",
+    body: "OCR and bilingual NLP read English and Hindi pages, while Gemini translates bureaucratic language into plain truth with [Page N] proof.",
   },
   {
     n: "03",
     icon: Shield,
-    title: "Check gaps & eligibility",
-    body: "Match your profile against extracted rules and flag missing or expired supporting documents before you apply.",
+    title: "Audit eligibility & gaps",
+    body: "Compare your profile against extracted thresholds and surface missing or expired certificates before an application is rejected.",
   },
   {
     n: "04",
     icon: CheckCircle2,
-    title: "Track & apply on portal",
-    body: "Follow your smart checklist and deadline risk monitor, then submit directly on the official government portal.",
+    title: "Submit on official portals",
+    body: "Walk into the official government portal with a complete dossier, verified dates, and zero last-minute surprises.",
   },
 ];
 
 const faqs = [
   {
-    q: "Does FormSaathi apply for schemes on my behalf?",
-    a: "No. FormSaathi prepares your documents, extracts requirements, and checks eligibility. Submission happens on the official government portal named in the notice.",
+    q: "Why does FormSaathi never guess or invent eligibility?",
+    a: "When public welfare or scholarships are at stake, a fabricated answer costs a citizen their opportunity. Every rule, amount, and deadline shown in FormSaathi is bound to an extracted line and [Page N] reference from your document.",
   },
   {
-    q: "How accurate is the AI explanation?",
-    a: "The Gemini explainer is strictly grounded in your uploaded document pages with [Page N] citations. It never invents eligibility rules, amounts, or dates. When information is not in the document, it says so.",
+    q: "Does FormSaathi submit applications on my behalf?",
+    a: "No. FormSaathi is your preparation and verification desk. It organizes your dossier and verifies readiness; final submission always stays in your hands on the official portal.",
   },
   {
-    q: "What files can I upload?",
-    a: "PDF, JPG, JPEG, and PNG files up to 10 MB. The server validates MIME type and file signature before storage.",
+    q: "What file formats and languages are supported?",
+    a: "PDF, JPG, JPEG, and PNG files up to 10 MB. Both English and Hindi (Devanagari) notices are supported through selectable text extraction and Tesseract OCR.",
   },
   {
-    q: "Does it support Hindi documents?",
-    a: "Yes. English and Hindi NLP extraction is built in. Tesseract OCR handles scanned pages with confidence scoring.",
-  },
-  {
-    q: "Is my data private?",
-    a: "Sessions use HTTP-only cookies. Passwords are hashed with bcrypt. Files are stored with generated names, never original filenames. Only you can list or access your uploads.",
+    q: "How are my personal certificates protected?",
+    a: "Files are stored outside the public web directory under randomized identifiers, protected by HTTP-only session cookies and strict per-user ownership checks.",
   },
 ];
 
@@ -75,51 +72,66 @@ export default function Home() {
     <div className="min-h-screen bg-paper">
       <SiteHeader />
       <main>
-        {/* Hero */}
+        {/* Cinematic Sovereign Hero */}
         <section className="relative overflow-hidden border-b border-stone">
-          <div className="paper-grid absolute inset-0 opacity-45" />
+          <div className="paper-grid absolute inset-0 opacity-50" />
           <div className="relative mx-auto grid max-w-6xl items-center gap-12 px-5 py-16 lg:grid-cols-[1.05fr_0.95fr] lg:py-24">
             <div>
-              <div className="inline-flex items-center gap-2 rounded-full border border-forest/30 bg-forest-soft px-3.5 py-1 text-xs font-semibold text-forest">
+              <div className="inline-flex items-center gap-2 rounded-full border border-stone-strong bg-cream px-3.5 py-1 text-[11px] font-semibold uppercase tracking-wider text-forest shadow-xs">
                 <span className="h-1.5 w-1.5 rounded-full bg-terracotta" />
-                English + हिन्दी · Evidence-first AI
+                Citizen Clarity Initiative · English &amp; हिन्दी
               </div>
-              <h1 className="mt-6 max-w-xl font-display text-[2.5rem] leading-[1.08] text-ink sm:text-[3.25rem]">
-                Decode government notices{" "}
-                <span className="underline decoration-terracotta/60 decoration-4 underline-offset-4 text-forest">
-                  without the guesswork
+              <h1 className="mt-6 max-w-xl font-display text-[2.45rem] font-bold leading-[1.08] tracking-tight text-ink sm:text-[3.2rem]">
+                Where official complexity becomes{" "}
+                <span className="text-forest underline decoration-terracotta/55 decoration-[3px] underline-offset-4">
+                  citizen clarity.
                 </span>
               </h1>
               <p className="mt-5 max-w-lg text-base leading-7 text-ink-soft">
-                Upload any scholarship circular, scheme PDF, or admission notice.
-                FormSaathi extracts criteria, flags missing documents, and explains
-                every rule with exact <code className="rounded bg-stone/70 px-1.5 py-0.5 font-mono text-xs text-forest">[Page N]</code> citations.
+                Millions miss rightful scholarships and public schemes not for lack of merit,
+                but because official circulars hide behind dense clauses. FormSaathi reads every
+                page, cites every rule, and guards every deadline — so you stand prepared with dignity.
               </p>
               <div className="mt-8 flex flex-wrap gap-3">
                 <Link href="/register" className={cn(buttonVariants({ size: "lg" }), "gap-2 shadow-sm")}>
-                  Start Free Workspace
+                  Open Your Citizen Desk
                   <ArrowRight className="h-4 w-4" />
                 </Link>
                 <Link href="#how-it-works" className={cn(buttonVariants({ variant: "secondary", size: "lg" }))}>
-                  See how it works
+                  How it works
                 </Link>
               </div>
-              <div className="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-xs font-medium text-muted">
+              <div className="mt-8 flex flex-wrap gap-x-6 gap-y-2 border-t border-stone pt-6 text-xs font-medium text-muted">
                 <span className="inline-flex items-center gap-1.5">
-                  <Shield className="h-4 w-4 text-terracotta" />
-                  Private file vault
+                  <Shield className="h-4 w-4 text-forest" />
+                  Evidence-bound [Page N] citations
                 </span>
                 <span className="inline-flex items-center gap-1.5">
-                  <Languages className="h-4 w-4 text-forest" />
-                  Bilingual EN + HI NLP
+                  <Languages className="h-4 w-4 text-terracotta" />
+                  Bilingual EN + HI extraction
                 </span>
                 <span className="inline-flex items-center gap-1.5">
-                  <Sparkles className="h-4 w-4 text-forest" />
-                  Grounded Gemini AI
+                  <FolderLock className="h-4 w-4 text-forest" />
+                  Private document vault
                 </span>
               </div>
             </div>
             <ProductPreview />
+          </div>
+        </section>
+
+        {/* Guiding Principle Strip */}
+        <section className="border-b border-stone bg-[#0d191e] text-[#f3f0e8]">
+          <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-4 px-5 py-7 md:flex-row md:items-center">
+            <div className="flex items-center gap-3">
+              <Scale className="h-5 w-5 shrink-0 text-[#e08d44]" />
+              <p className="font-display text-base font-semibold tracking-tight sm:text-lg">
+                &ldquo;A public notice is a promise only when a citizen can read it, verify it, and act on time.&rdquo;
+              </p>
+            </div>
+            <span className="shrink-0 font-mono text-[11px] uppercase tracking-widest text-[#8fa1aa]">
+              Saathi · साथी = Trusted Companion
+            </span>
           </div>
         </section>
 
@@ -128,20 +140,19 @@ export default function Home() {
           <div className="mx-auto max-w-6xl px-5 py-16">
             <div className="mb-10 flex flex-col justify-between gap-4 md:flex-row md:items-end">
               <div>
-                <p className="text-xs font-semibold uppercase tracking-widest text-forest">
-                  Platform capabilities
+                <p className="text-xs font-semibold uppercase tracking-widest text-terracotta">
+                  Archival Intelligence
                 </p>
                 <h2 className="mt-2 font-display text-3xl sm:text-4xl">
-                  Built for real Indian scheme paperwork
+                  Built for the reality of official paperwork
                 </h2>
               </div>
               <p className="max-w-md text-sm text-muted">
-                Every tool works together — from scanning a blurry circular to verifying your final document checklist.
+                From blurry scanned circulars to multi-page gazette annexures, every tool protects accuracy over guesswork.
               </p>
             </div>
 
             <div className="grid gap-4 md:grid-cols-6">
-              {/* Featured Bento 1 */}
               <article className="md:col-span-3 rounded-2xl border border-stone bg-paper p-6 hover:border-forest/40 transition-colors">
                 <div className="flex items-center justify-between">
                   <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-forest-soft text-forest">
@@ -151,16 +162,15 @@ export default function Home() {
                     EN · हिन्दी
                   </span>
                 </div>
-                <h3 className="mt-4 font-display text-xl text-ink">Bilingual OCR &amp; Rule Extraction</h3>
+                <h3 className="mt-4 font-display text-xl text-ink">Bilingual OCR &amp; Clause Extraction</h3>
                 <p className="mt-2 text-sm leading-6 text-muted">
-                  PyMuPDF reads digital PDFs while OpenCV + Tesseract OCR handle scanned pages. Extracts income limits, caste rules, marks, and dates in English and Hindi.
+                  Reads digital PDFs and scanned pages alike. Automatically isolates income ceilings, caste relaxations, marks, and statutory cutoffs in English and Hindi.
                 </p>
                 <div className="mt-4 rounded-xl border border-stone bg-cream px-3.5 py-2.5 font-mono text-xs text-ink-soft">
                   &ldquo;वार्षिक आय ₹2,50,000 से अधिक नहीं होनी चाहिए&rdquo; → <span className="text-forest font-semibold">income_limit: ₹2.5L</span>
                 </div>
               </article>
 
-              {/* Featured Bento 2 */}
               <article className="md:col-span-3 rounded-2xl border border-stone bg-paper p-6 hover:border-forest/40 transition-colors">
                 <div className="flex items-center justify-between">
                   <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-terracotta-soft text-terracotta">
@@ -170,23 +180,22 @@ export default function Home() {
                     [Page N] cited
                   </span>
                 </div>
-                <h3 className="mt-4 font-display text-xl text-ink">Grounded Gemini AI Explainer</h3>
+                <h3 className="mt-4 font-display text-xl text-ink">Grounded Plain-Language Explainer</h3>
                 <p className="mt-2 text-sm leading-6 text-muted">
-                  Ask questions about any uploaded circular. Answers cite exact page numbers and refuse to fabricate rules that are not present in your document.
+                  Ask questions directly against your notice. Every answer cites the exact page where the rule appears — and explicitly states when a detail is absent.
                 </p>
                 <div className="mt-4 rounded-xl border border-forest/20 bg-forest-soft px-3.5 py-2.5 text-xs text-ink-soft">
-                  <span className="font-semibold text-forest">Q: Are SC/ST students exempt?</span> — Yes, income ceiling relaxation applies <span className="font-mono text-forest">[Page 2]</span>.
+                  <span className="font-semibold text-forest">Q: Are SC/ST candidates exempt?</span> — Yes, income ceiling relaxation applies <span className="font-mono text-forest">[Page 2]</span>.
                 </div>
               </article>
 
-              {/* Compact Bento 3, 4, 5 */}
               <article className="md:col-span-2 rounded-2xl border border-stone bg-paper p-5 hover:border-forest/40 transition-colors">
                 <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-forest-soft text-forest">
                   <CheckCircle2 className="h-4 w-4" />
                 </div>
-                <h3 className="mt-4 font-semibold text-ink">Document Gap Detection</h3>
+                <h3 className="mt-4 font-semibold text-ink">Document Gap Audit</h3>
                 <p className="mt-1.5 text-sm leading-6 text-muted">
-                  Automatically classifies required certificates as AVAILABLE, EXPIRED, or MISSING against your uploaded vault.
+                  Classifies every required certificate as AVAILABLE, EXPIRED, or MISSING before you begin filling forms.
                 </p>
               </article>
 
@@ -194,31 +203,30 @@ export default function Home() {
                 <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-forest-soft text-forest">
                   <Shield className="h-4 w-4" />
                 </div>
-                <h3 className="mt-4 font-semibold text-ink">Eligibility Matching</h3>
+                <h3 className="mt-4 font-semibold text-ink">Deterministic Eligibility</h3>
                 <p className="mt-1.5 text-sm leading-6 text-muted">
-                  Deterministic rule evaluation compares your profile against notice thresholds with clear pass/fail reasons.
+                  Evaluates your profile against notice rules with transparent pass/fail reasons — never probabilistic guesses.
                 </p>
               </article>
 
               <article className="md:col-span-2 rounded-2xl border border-stone bg-paper p-5 hover:border-forest/40 transition-colors">
-                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-forest-soft text-forest">
+                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-terracotta-soft text-terracotta">
                   <Zap className="h-4 w-4" />
                 </div>
-                <h3 className="mt-4 font-semibold text-ink">Deadline Risk Monitor</h3>
+                <h3 className="mt-4 font-semibold text-ink">Statutory Deadline Guard</h3>
                 <p className="mt-1.5 text-sm leading-6 text-muted">
-                  Urgency scoring (CRITICAL / HIGH / MODERATE) with automatic in-app reminders so you never miss a closing date.
+                  Risk-scored cutoff tracking (`CRITICAL`, `HIGH`, `MODERATE`) with automatic workspace alerts.
                 </p>
               </article>
 
-              {/* Bottom Wide Bento 6 & 7 */}
               <article className="md:col-span-3 flex items-start gap-4 rounded-2xl border border-stone bg-paper p-5 hover:border-forest/40 transition-colors">
                 <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-forest-soft text-forest">
                   <FolderLock className="h-5 w-5" />
                 </div>
                 <div>
-                  <h3 className="font-semibold text-ink">Private Non-Public File Storage</h3>
+                  <h3 className="font-semibold text-ink">Private Non-Public Vault</h3>
                   <p className="mt-1 text-sm leading-6 text-muted">
-                    Files are validated by magic bytes, stored outside the public web root with randomized IDs, and protected by HTTP-only JWT sessions.
+                    Signature-verified uploads stored outside the web root with randomized IDs and HTTP-only session protection.
                   </p>
                 </div>
               </article>
@@ -228,9 +236,9 @@ export default function Home() {
                   <BookOpen className="h-5 w-5" />
                 </div>
                 <div>
-                  <h3 className="font-semibold text-ink">100+ Term Bilingual Glossary</h3>
+                  <h3 className="font-semibold text-ink">Bilingual Terminology Desk</h3>
                   <p className="mt-1 text-sm leading-6 text-muted">
-                    Understand terms like Domicile, Creamy Layer, Bonafide, and Income Ceiling in simple English and Hindi before filling forms.
+                    100+ official terms — Domicile, Creamy Layer, Bonafide, Affidavit — demystified in English and Hindi.
                   </p>
                 </div>
               </article>
@@ -238,13 +246,13 @@ export default function Home() {
           </div>
         </section>
 
-        {/* How it works */}
+        {/* Four-Step Workflow */}
         <section id="how-it-works" className="border-b border-stone">
           <div className="mx-auto max-w-6xl px-5 py-16">
             <div className="mb-12 text-center">
-              <p className="text-xs font-semibold uppercase tracking-widest text-forest">How it works</p>
+              <p className="text-xs font-semibold uppercase tracking-widest text-terracotta">Methodology</p>
               <h2 className="mt-2 font-display text-3xl sm:text-4xl">
-                From notice to ready-to-apply in four steps
+                From opaque circular to verified readiness
               </h2>
             </div>
             <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
@@ -267,42 +275,41 @@ export default function Home() {
           </div>
         </section>
 
-        {/* Trust section */}
+        {/* Trust Covenant */}
         <section className="border-b border-stone bg-cream">
           <div className="mx-auto max-w-6xl px-5 py-16">
             <div className="grid gap-6 lg:grid-cols-3">
-              <div className="lg:col-span-2 rounded-2xl bg-forest p-8 text-cream">
-                <span className="inline-flex items-center gap-2 rounded-full bg-cream/15 px-3 py-1 text-xs font-semibold">
+              <div className="lg:col-span-2 rounded-2xl bg-forest p-8 text-[#faf8f3] dark:border dark:border-forest/30 dark:bg-[#113d47]">
+                <span className="inline-flex items-center gap-2 rounded-full bg-white/15 px-3 py-1 text-xs font-semibold">
                   <Shield className="h-3.5 w-3.5" />
-                  Evidence-first design
+                  Our Evidence Covenant
                 </span>
                 <h2 className="mt-5 font-display text-3xl leading-tight">
-                  Every answer cites its source page. No fabricated rules.
+                  Truth must cite its page. Nothing fabricated, ever.
                 </h2>
-                <p className="mt-4 text-sm leading-7 text-cream/80">
-                  The AI explainer is grounded in your uploaded document. Each eligibility
-                  condition, required document, and important date is tagged with [Page N] so
-                  you can verify it in the original PDF. FormSaathi will never invent income
-                  limits, closing dates, or eligibility criteria.
+                <p className="mt-4 text-sm leading-7 text-white/85">
+                  Every eligibility rule, enclosure requirement, and closing date extracted by
+                  FormSaathi points back to its exact page in your uploaded file. When an official
+                  circular is silent on a condition, FormSaathi tells you — rather than filling the gap with a guess.
                 </p>
                 <div className="mt-6 flex flex-wrap gap-2.5 text-xs font-medium">
-                  {["[Page N] citations", "No invented data", "Disclaimer on all results", "Verify on official portal"].map((t) => (
-                    <span key={t} className="inline-flex items-center gap-1.5 rounded-full bg-cream/15 px-3 py-1">
-                      <CheckCircle2 className="h-3.5 w-3.5 text-terracotta" />
+                  {["[Page N] citations", "Zero invented rules", "Explicit uncertainty", "Portal-first verification"].map((t) => (
+                    <span key={t} className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1">
+                      <CheckCircle2 className="h-3.5 w-3.5 text-[#e08d44]" />
                       {t}
                     </span>
                   ))}
                 </div>
               </div>
               <div className="rounded-2xl border border-stone bg-paper p-8">
-                <h3 className="font-display text-2xl">What we will not show</h3>
+                <h3 className="font-display text-2xl">What we refuse to show</h3>
                 <ul className="mt-5 space-y-3 text-sm text-muted">
                   {[
                     "Invented award amounts or income limits",
-                    "Live closing dates from memory",
-                    "Eligibility results without source evidence",
-                    "Fake user counts or testimonials",
-                    "Data not present in your uploaded document",
+                    "Unverified closing dates from memory",
+                    "Eligibility verdicts without source proof",
+                    "Inflated user counts or synthetic reviews",
+                    "Claims absent from your primary notice",
                   ].map((item) => (
                     <li key={item} className="flex items-start gap-2.5">
                       <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-danger" />
@@ -320,15 +327,14 @@ export default function Home() {
           <div className="mx-auto max-w-6xl px-5 py-16">
             <div className="mb-10 flex flex-col justify-between gap-5 md:flex-row md:items-end">
               <div>
-                <p className="text-xs font-semibold uppercase tracking-widest text-forest">Official sources</p>
-                <h2 className="mt-2 font-display text-3xl">A catalog of real guideline URLs</h2>
+                <p className="text-xs font-semibold uppercase tracking-widest text-terracotta">Official Registry</p>
+                <h2 className="mt-2 font-display text-3xl">Verified ministry &amp; portal catalog</h2>
                 <p className="mt-2 max-w-xl text-sm leading-6 text-muted">
-                  Verified entries from central ministries, state governments, and regulatory bodies.
-                  Open the authority page to confirm whether a file is current.
+                  Direct references to central ministries, state departments, and statutory portals so you always verify against the primary authority.
                 </p>
               </div>
               <Link href="/register" className={cn(buttonVariants({ variant: "secondary" }), "shrink-0")}>
-                Browse in workspace
+                Browse full directory
               </Link>
             </div>
             <div className="grid gap-4 lg:grid-cols-2">
@@ -346,7 +352,7 @@ export default function Home() {
                     <p className="mt-3 text-sm leading-6 text-muted">{source.status_note}</p>
                   </div>
                   <a href={source.source_page} target="_blank" rel="noreferrer" className="mt-4 inline-flex items-center gap-1.5 text-sm font-medium text-forest hover:underline">
-                    Open official page
+                    Open official authority
                     <ArrowRight className="h-3.5 w-3.5" />
                   </a>
                 </article>
@@ -358,7 +364,7 @@ export default function Home() {
         {/* FAQ */}
         <section id="faq" className="border-b border-stone bg-cream">
           <div className="mx-auto max-w-3xl px-5 py-16">
-            <h2 className="font-display text-3xl">Frequently asked questions</h2>
+            <h2 className="font-display text-3xl">Questions &amp; clarity</h2>
             <div className="mt-8 divide-y divide-stone">
               {faqs.map((item) => (
                 <details key={item.q} className="group py-5">
@@ -382,23 +388,23 @@ export default function Home() {
         {/* CTA */}
         <section className="bg-paper">
           <div className="mx-auto flex max-w-6xl flex-col items-center gap-6 px-5 py-20 text-center">
-            <span className="inline-flex items-center gap-2 rounded-full border border-forest/30 bg-forest-soft px-4 py-1.5 text-xs font-semibold text-forest">
-              <Sparkles className="h-3.5 w-3.5" />
-              Free to use · No credit card
+            <span className="inline-flex items-center gap-2 rounded-full border border-stone-strong bg-cream px-4 py-1.5 text-xs font-semibold text-forest">
+              <Sparkles className="h-3.5 w-3.5 text-terracotta" />
+              Free · Private · Built for Citizens
             </span>
             <h2 className="max-w-2xl font-display text-4xl sm:text-5xl leading-tight">
-              Prepare smarter. Apply with confidence.
+              Read every clause with clarity. Apply with dignity.
             </h2>
             <p className="max-w-lg text-base text-muted">
-              One private workspace for all your government documents, scholarship applications, and scheme checklists.
+              One private command desk for your official notices, supporting certificates, eligibility audits, and statutory deadlines.
             </p>
             <div className="flex flex-wrap justify-center gap-3">
               <Link href="/register" className={cn(buttonVariants({ size: "lg" }), "gap-2 shadow-sm")}>
-                Create Free Workspace
+                Create Citizen Workspace
                 <ArrowRight className="h-4 w-4" />
               </Link>
               <Link href="#how-it-works" className={cn(buttonVariants({ variant: "secondary", size: "lg" }))}>
-                See how it works
+                Review methodology
               </Link>
             </div>
           </div>
